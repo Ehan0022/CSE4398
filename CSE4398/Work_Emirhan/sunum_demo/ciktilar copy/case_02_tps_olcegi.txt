@@ -1,0 +1,221 @@
+--- 1000 TPS: python src/x86_model.py --tps 1000 --compare  (cikis kodu 0, sha b3a807651713)
+======================================================================
+x86 FEASIBILITY MODELI (STATIK)
+======================================================================
+  Girdi: 1,000 TPS | is yuku=oltp_rw | uptime hedefi=99.900000% | fiyat donemi=2025-mid
+         latency hedefi: yok -> x86 kullanim tavani %70
+     is yuku profili: oltp_rw: 10 nokta + 4 aralik okuma + 4 yazma, x86 goreli agirlik=1.00, IOPS=5.80
+     kopru: 91.0 TPS / SPECint / cekirdek x 9.81 SPECint/cekirdek
+  -> SECILEN YIGIN: vSphere / VM / PostgreSQL+Patroni
+  -> SECILEN TOPOLOJI: X1: Tek site HA kumesi [Reliable base; Patroni: 3 dugum, 1 senkron replika]
+     availability: 99.98230% (aralik 99.91549% - 99.99794%) | RPO 86400 s, RTO 4320 dk
+  -> VERITABANI DUGUMU: R760-sinifi 2x8c (16 cekirdek); site basina {'A': 3}; tek yazici (birincil)
+     cekirdek basina 927 TPS; yuku tasiyan ham verim 14,828 TPS; kullanim %6.7 (tavan %70.0)
+     sabit gecikme (ag + I/O + replikasyon) 3.66 ms; p99 ~ 8.99 ms
+     uygulama katmani: 0.1 mesgul cekirdek -> site basina 2 x 2x8c
+     toplam 5 fiziksel sunucu, 80 cekirdek
+     AYLIK maliyet: $126,939  ($126.94/TPS)
+       yazilim/abonelik: $5,210  (PostgreSQL destegi $500/cekirdek/yil)
+       donanim:  $932   bakim: $233   enerji: $189
+       personel: $111,981  (8.3 FTE, oran 1)
+       storage:  $304  (site A: 3 dugum x 11 x 3.84 TB NVMe)
+       yedekleme: $4,655  (cos_onprem, site basina 75 TB)
+       uretim disi: $3,434  (NONPROD_FACTOR_X86=0.5)
+     DR payi %0.0; uygulama katmani payi %1.4
+     fiyat modu: kaynakli fiyat seti
+  Yigin secim motoru (yigin basina en ucuz):
+     $    126,939  vSphere / VM / PostgreSQL+Patroni          X1 2x8c
+     $    126,939  vSphere / K8s / PostgreSQL+Patroni         X1 2x8c
+     $    128,939  OpenShift Virt / VM / PostgreSQL+Patroni   X1 2x8c
+     $    128,939  OpenShift Virt / K8s / PostgreSQL+Patroni  X1 2x8c
+     $    140,124  vSphere / OpenShift / PostgreSQL+Patroni   X1 2x8c
+     $    142,124  OpenShift Virt / OpenShift / PostgreSQL+Patroni X1 2x8c
+     $    162,799  vSphere / VM / Oracle                      X1 2x8c k=2
+     $    164,399  OpenShift Virt / VM / Oracle               X1 2x8c k=2
+
+
+KARSILASTIRMA (1,000 TPS, ayni girdiler, fiyat donemi 2025-mid)
+  mainframe: $     299,849/ay  ($299.85/TPS)  M1 3931-407
+  x86:       $     126,939/ay  ($126.94/TPS)  vSphere / VM / PostgreSQL+Patroni X1 2x8c
+  oran (mainframe / x86): 2.36
+  personel haric: mainframe $187,867 | x86 $14,957 (oran 12.56)
+  personel orani 1.25: x86 $154,934/ay ($154.93/TPS)
+  personel orani 2: x86 $238,920/ay ($238.92/TPS)
+  konsolide edilmemis park senaryosu (tavan %17.5, ana aralikta degil): x86 $126,939/ay ($126.94/TPS), personel haric $14,957; vSphere / VM / PostgreSQL+Patroni X1 2x8c
+  uretim disi stres senaryosu (NONPROD_FACTOR_X86=2, aralikta degil): x86 $137,241/ay ($137.24/TPS)
+  basabas personel orani: 2.54  (x86 personeli, ayni is yuku icin mainframe personelinin 2.54 katindan azsa x86 ucuz)
+
+----------------------------------------------------------------------
+OZET: iki tarafta en ucuz feasible yapilandirma (1,000 TPS)
+OZET | mainframe | M1 3931-407 (7 CP) | $299,849/ay | $299.85/TPS
+OZET | x86       | X1 vSphere / VM / PostgreSQL+Patroni, 3 x 2x8c DB dugumu | $126,939/ay | $126.94/TPS
+----------------------------------------------------------------------
+
+--- 3000 TPS: python src/x86_model.py --tps 3000 --compare  (cikis kodu 0, sha b8a2269b884e)
+======================================================================
+x86 FEASIBILITY MODELI (STATIK)
+======================================================================
+  Girdi: 3,000 TPS | is yuku=oltp_rw | uptime hedefi=99.900000% | fiyat donemi=2025-mid
+         latency hedefi: yok -> x86 kullanim tavani %70
+     is yuku profili: oltp_rw: 10 nokta + 4 aralik okuma + 4 yazma, x86 goreli agirlik=1.00, IOPS=5.80
+     kopru: 91.0 TPS / SPECint / cekirdek x 9.81 SPECint/cekirdek
+  -> SECILEN YIGIN: vSphere / VM / PostgreSQL+Patroni
+  -> SECILEN TOPOLOJI: X1: Tek site HA kumesi [Reliable base; Patroni: 3 dugum, 1 senkron replika]
+     availability: 99.98230% (aralik 99.91549% - 99.99794%) | RPO 86400 s, RTO 4320 dk
+  -> VERITABANI DUGUMU: R760-sinifi 2x8c (16 cekirdek); site basina {'A': 3}; tek yazici (birincil)
+     cekirdek basina 927 TPS; yuku tasiyan ham verim 14,828 TPS; kullanim %20.2 (tavan %70.0)
+     sabit gecikme (ag + I/O + replikasyon) 3.66 ms; p99 ~ 9.89 ms
+     uygulama katmani: 0.3 mesgul cekirdek -> site basina 2 x 2x8c
+     toplam 5 fiziksel sunucu, 80 cekirdek
+     AYLIK maliyet: $256,634  ($85.54/TPS)
+       yazilim/abonelik: $5,210  (PostgreSQL destegi $500/cekirdek/yil)
+       donanim:  $932   bakim: $233   enerji: $189
+       personel: $241,619  (17.9 FTE, oran 1)
+       storage:  $304  (site A: 3 dugum x 11 x 3.84 TB NVMe)
+       yedekleme: $4,713  (cos_onprem, site basina 80 TB)
+       uretim disi: $3,434  (NONPROD_FACTOR_X86=0.5)
+     DR payi %0.0; uygulama katmani payi %0.7
+     fiyat modu: kaynakli fiyat seti
+  Yigin secim motoru (yigin basina en ucuz):
+     $    256,634  vSphere / VM / PostgreSQL+Patroni          X1 2x8c
+     $    256,634  vSphere / K8s / PostgreSQL+Patroni         X1 2x8c
+     $    258,634  OpenShift Virt / VM / PostgreSQL+Patroni   X1 2x8c
+     $    258,634  OpenShift Virt / K8s / PostgreSQL+Patroni  X1 2x8c
+     $    269,819  vSphere / OpenShift / PostgreSQL+Patroni   X1 2x8c
+     $    271,819  OpenShift Virt / OpenShift / PostgreSQL+Patroni X1 2x8c
+     $    292,465  vSphere / VM / Oracle                      X1 2x8c k=2
+     $    294,065  OpenShift Virt / VM / Oracle               X1 2x8c k=2
+
+
+KARSILASTIRMA (3,000 TPS, ayni girdiler, fiyat donemi 2025-mid)
+  mainframe: $     564,741/ay  ($188.25/TPS)  M1 3931-424
+  x86:       $     256,634/ay  ($85.54/TPS)  vSphere / VM / PostgreSQL+Patroni X1 2x8c
+  oran (mainframe / x86): 2.20
+  personel haric: mainframe $323,122 | x86 $15,015 (oran 21.52)
+  personel orani 1.25: x86 $317,039/ay ($105.68/TPS)
+  personel orani 2: x86 $498,253/ay ($166.08/TPS)
+  konsolide edilmemis park senaryosu (tavan %17.5, ana aralikta degil): x86 $258,252/ay ($86.08/TPS), personel haric $16,634; vSphere / VM / PostgreSQL+Patroni X1 2x12c
+  uretim disi stres senaryosu (NONPROD_FACTOR_X86=2, aralikta degil): x86 $266,936/ay ($88.98/TPS)
+  basabas personel orani: 2.28  (x86 personeli, ayni is yuku icin mainframe personelinin 2.28 katindan azsa x86 ucuz)
+
+----------------------------------------------------------------------
+OZET: iki tarafta en ucuz feasible yapilandirma (3,000 TPS)
+OZET | mainframe | M1 3931-424 (24 CP) | $564,741/ay | $188.25/TPS
+OZET | x86       | X1 vSphere / VM / PostgreSQL+Patroni, 3 x 2x8c DB dugumu | $256,634/ay | $85.54/TPS
+----------------------------------------------------------------------
+
+--- 30000 TPS: python src/x86_model.py --tps 30000 --compare  (cikis kodu 0, sha c88a1d63ac83)
+======================================================================
+x86 FEASIBILITY MODELI (STATIK)
+======================================================================
+  Girdi: 30,000 TPS | is yuku=oltp_rw | uptime hedefi=99.900000% | fiyat donemi=2025-mid
+         latency hedefi: yok -> x86 kullanim tavani %70
+     is yuku profili: oltp_rw: 10 nokta + 4 aralik okuma + 4 yazma, x86 goreli agirlik=1.00, IOPS=5.80
+     kopru: 91.0 TPS / SPECint / cekirdek x 9.81 SPECint/cekirdek
+  -> SECILEN YIGIN: vSphere / VM / PostgreSQL+Patroni
+  -> SECILEN TOPOLOJI: X1: Tek site HA kumesi [Reliable base; Patroni: 3 dugum, 1 senkron replika]
+     availability: 99.98230% (aralik 99.91549% - 99.99794%) | RPO 86400 s, RTO 4320 dk
+  -> VERITABANI DUGUMU: R760-sinifi 2x32c (64 cekirdek); site basina {'A': 3}; tek yazici (birincil)
+     cekirdek basina 807 TPS; yuku tasiyan ham verim 51,635 TPS; kullanim %58.1 (tavan %70.0)
+     sabit gecikme (ag + I/O + replikasyon) 3.66 ms; p99 ~ 17.29 ms
+     uygulama katmani: 3.1 mesgul cekirdek -> site basina 2 x 2x8c
+     toplam 5 fiziksel sunucu, 224 cekirdek
+     AYLIK maliyet: $1,238,271  ($41.28/TPS)
+       yazilim/abonelik: $12,410  (PostgreSQL destegi $500/cekirdek/yil)
+       donanim:  $1,213   bakim: $303   enerji: $312
+       personel: $1,210,961  (89.7 FTE, oran 1)
+       storage:  $304  (site A: 3 dugum x 11 x 3.84 TB NVMe)
+       yedekleme: $5,497  (cos_onprem, site basina 159 TB)
+       uretim disi: $7,271  (NONPROD_FACTOR_X86=0.5)
+     DR payi %0.0; uygulama katmani payi %0.1
+     fiyat modu: kaynakli fiyat seti
+  Yigin secim motoru (yigin basina en ucuz):
+     $  1,238,271  vSphere / VM / PostgreSQL+Patroni          X1 2x32c
+     $  1,238,271  vSphere / K8s / PostgreSQL+Patroni         X1 2x32c
+     $  1,238,471  OpenShift Virt / VM / PostgreSQL+Patroni   X1 2x32c
+     $  1,238,471  OpenShift Virt / K8s / PostgreSQL+Patroni  X1 2x32c
+     $  1,278,456  vSphere / OpenShift / PostgreSQL+Patroni   X1 2x32c
+     $  1,278,656  OpenShift Virt / OpenShift / PostgreSQL+Patroni X1 2x32c
+     $  1,323,826  vSphere / VM / Oracle                      X1 2x8c k=5
+     $  1,326,626  OpenShift Virt / VM / Oracle               X1 2x8c k=5
+
+
+KARSILASTIRMA (30,000 TPS, ayni girdiler, fiyat donemi 2025-mid)
+  mainframe: $   2,435,304/ay  ($81.18/TPS)  M1 3931-732
+  x86:       $   1,238,271/ay  ($41.28/TPS)  vSphere / VM / PostgreSQL+Patroni X1 2x32c
+  oran (mainframe / x86): 1.97
+  personel haric: mainframe $1,224,342 | x86 $27,310 (oran 44.83)
+  personel orani 1.25: x86 $1,541,011/ay ($51.37/TPS)
+  personel orani 2: x86 $2,449,232/ay ($81.64/TPS)
+  konsolide edilmemis park senaryosu (tavan %17.5, ana aralikta degil): x86 $1,539,548/ay ($51.32/TPS), personel haric $328,586; vSphere / VM / Oracle X1 2x16c k=8
+  uretim disi stres senaryosu (NONPROD_FACTOR_X86=2, aralikta degil): x86 $1,260,083/ay ($42.00/TPS)
+  basabas personel orani: 1.99  (x86 personeli, ayni is yuku icin mainframe personelinin 1.99 katindan azsa x86 ucuz)
+
+----------------------------------------------------------------------
+OZET: iki tarafta en ucuz feasible yapilandirma (30,000 TPS)
+OZET | mainframe | M1 3931-732 (32 CP) | $2,435,304/ay | $81.18/TPS
+OZET | x86       | X1 vSphere / VM / PostgreSQL+Patroni, 3 x 2x32c DB dugumu | $1,238,271/ay | $41.28/TPS
+----------------------------------------------------------------------
+
+--- 50000 TPS: python src/x86_model.py --tps 50000 --compare  (cikis kodu 0, sha 0a04da79ca7a)
+======================================================================
+x86 FEASIBILITY MODELI (STATIK)
+======================================================================
+  Girdi: 50,000 TPS | is yuku=oltp_rw | uptime hedefi=99.900000% | fiyat donemi=2025-mid
+         latency hedefi: yok -> x86 kullanim tavani %70
+     is yuku profili: oltp_rw: 10 nokta + 4 aralik okuma + 4 yazma, x86 goreli agirlik=1.00, IOPS=5.80
+     kopru: 91.0 TPS / SPECint / cekirdek x 9.81 SPECint/cekirdek
+  -> SECILEN YIGIN: vSphere / VM / Oracle
+  -> SECILEN TOPOLOJI: X1: Tek site HA kumesi [Reliable base; Silver (RAC + AC)]
+     availability: 99.97992% (aralik 99.90107% - 99.99810%) | RPO 86400 s, RTO 4320 dk
+  -> VERITABANI DUGUMU: R760-sinifi 2x8c (16 cekirdek); site basina {'A': 7}; RAC 7 dugum (N+1)
+     cekirdek basina 850 TPS; yuku tasiyan ham verim 81,556 TPS; kullanim %61.3 (tavan %70.0)
+     sabit gecikme (ag + I/O + replikasyon) 3.85 ms; p99 ~ 17.86 ms
+     uygulama katmani: 4.6 mesgul cekirdek -> site basina 2 x 2x8c
+     toplam 9 fiziksel sunucu, 144 cekirdek
+     AYLIK maliyet: $1,885,748  ($37.71/TPS)
+       yazilim/abonelik: $95,252  (Oracle $89,474)
+       donanim:  $1,678   bakim: $420   enerji: $340
+       personel: $1,731,507  (128.3 FTE, oran 1)
+       storage:  $1,569  (site A: 1 AFA (76 TB ham))
+       yedekleme: $5,352  (cos_onprem, site basina 144 TB)
+       uretim disi: $49,629  (NONPROD_FACTOR_X86=0.5)
+     DR payi %0.0; uygulama katmani payi %0.1
+     fiyat modu: kaynakli fiyat seti
+  Yigin secim motoru (yigin basina en ucuz):
+     $  1,885,748  vSphere / VM / Oracle                      X1 2x8c k=7
+     $  1,889,348  OpenShift Virt / VM / Oracle               X1 2x8c k=7
+
+
+KARSILASTIRMA (50,000 TPS, ayni girdiler, fiyat donemi 2025-mid)
+  mainframe: $   3,567,412/ay  ($71.35/TPS)  M1 3931-759
+  x86:       $   1,885,748/ay  ($37.71/TPS)  vSphere / VM / Oracle X1 2x8c
+  oran (mainframe / x86): 1.89
+  personel haric: mainframe $1,835,904 | x86 $154,240 (oran 11.90)
+  personel orani 1.25: x86 $2,318,624/ay ($46.37/TPS)
+  personel orani 2: x86 $3,617,255/ay ($72.35/TPS)
+  konsolide edilmemis park senaryosu (tavan %17.5, ana aralikta degil): x86 $2,372,494/ay ($47.45/TPS), personel haric $640,986; OpenShift Virt / VM / Oracle X1 2x32c k=8
+  uretim disi stres senaryosu (NONPROD_FACTOR_X86=2, aralikta degil): x86 $2,034,636/ay ($40.69/TPS)
+  basabas personel orani: 1.97  (x86 personeli, ayni is yuku icin mainframe personelinin 1.97 katindan azsa x86 ucuz)
+
+----------------------------------------------------------------------
+OZET: iki tarafta en ucuz feasible yapilandirma (50,000 TPS)
+OZET | mainframe | M1 3931-759 (59 CP) | $3,567,412/ay | $71.35/TPS
+OZET | x86       | X1 vSphere / VM / Oracle, 7 x 2x8c DB dugumu | $1,885,748/ay | $37.71/TPS
+----------------------------------------------------------------------
+
+==============================================================================
+CASE 2 OZETI: iki tarafta en ucuz feasible yapilandirma ve aylik maliyet
+==============================================================================
+  1000 TPS
+    mainframe: M1 3931-407 (7 CP)                                             $299,849/ay  $299.85/TPS
+    x86:       X1 vSphere / VM / PostgreSQL+Patroni, 3 x 2x8c DB dugumu       $126,939/ay  $126.94/TPS
+  3000 TPS
+    mainframe: M1 3931-424 (24 CP)                                            $564,741/ay  $188.25/TPS
+    x86:       X1 vSphere / VM / PostgreSQL+Patroni, 3 x 2x8c DB dugumu       $256,634/ay  $85.54/TPS
+  30000 TPS
+    mainframe: M1 3931-732 (32 CP)                                          $2,435,304/ay  $81.18/TPS
+    x86:       X1 vSphere / VM / PostgreSQL+Patroni, 3 x 2x32c DB dugumu    $1,238,271/ay  $41.28/TPS
+  50000 TPS
+    mainframe: M1 3931-759 (59 CP)                                          $3,567,412/ay  $71.35/TPS
+    x86:       X1 vSphere / VM / Oracle, 7 x 2x8c DB dugumu                 $1,885,748/ay  $37.71/TPS
