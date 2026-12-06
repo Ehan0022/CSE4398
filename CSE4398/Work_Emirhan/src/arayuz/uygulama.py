@@ -27,23 +27,13 @@ matplotlib.use("TkAgg")
 from matplotlib.backends.backend_tkagg import (  # noqa: E402
     FigureCanvasTkAgg, NavigationToolbar2Tk)
 from matplotlib.figure import Figure  # noqa: E402
-from matplotlib.lines import Line2D  # noqa: E402
-from matplotlib.ticker import FuncFormatter  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import motor  # noqa: E402
 
-SIDES = ("mainframe", "x86")
-SIDE_NAME = {"mainframe": "Mainframe", "x86": "x86"}
-SIDE_CMAP = {"mainframe": "Blues", "x86": "Oranges"}
-SIDE_STYLE = {"mainframe": dict(ls="-", marker="o"), "x86": dict(ls="--", marker="s")}
-LEGEND_MAX = 12          # taraf basina legend'da gosterilen en fazla seviye
-TEXT = "#333333"
-MUTED = "#777777"
-GRID = "#e6e6e6"
-
-METRICS = {"aylik": "Aylık toplam maliyet ($/ay)", "tps": "Birim maliyet ($/TPS-ay)"}
+from cizim import (  # noqa: E402
+    METRICS, MUTED, SIDE_NAME, SIDES, TEXT, draw_sweep, money, xpos)
 
 # Merkez nokta formu: (anahtar, etiket, secenekler | None)
 FORM = [
@@ -70,35 +60,6 @@ FORM = [
 ]
 INT_KEYS = {"latency_percentile"}
 STR_KEYS = {"workload", "price_epoch", "backup_target", "db", "hypervisor", "placement"}
-
-
-def money(v, _pos=None):
-    if v is None:
-        return "-"
-    a = abs(v)
-    if a >= 1e6:
-        return f"${v / 1e6:,.2f} M"
-    if a >= 1e3:
-        return f"${v / 1e3:,.0f} K"
-    return f"${v:,.2f}"
-
-
-def level_colors(labels, ys, side):
-    """Seviye -> renk. Renk seviyeye (varliga) baglidir, siraya degil: ayni seviye
-    yeniden gorunurse ayni rengi alir. Taraf basina tek renk tonu; ton seviyenin
-    ortalama maliyetine gore acik (ucuz) -> koyu (pahali)."""
-    acc = {}
-    for lab, y in zip(labels, ys):
-        if lab is not None and y is not None:
-            acc.setdefault(lab, []).append(y)
-    uniq = sorted(acc, key=lambda k: sum(acc[k]) / len(acc[k]))
-    cmap = matplotlib.colormaps[SIDE_CMAP[side]]
-    n = len(uniq)
-    out = {}
-    for i, lab in enumerate(uniq):
-        t = 0.7 if n == 1 else 0.40 + 0.55 * i / (n - 1)
-        out[lab] = cmap(t)
-    return out
 
 
 class Worker:
@@ -211,150 +172,16 @@ class SweepTab:
 
     # ---- cizim ------------------------------------------------------------------
     def _xpos(self):
-        xs = self.data["xs"]
-        if self.param.kind == "cat":
-            return list(range(len(xs)))
-        return [float(v) for v in xs]
-
-    def _ys(self, rows, side, xs_raw):
-        out = []
-        for v, r in zip(xs_raw, rows):
-            e = r[side]
-            if e is None:
-                out.append(None)
-            elif self.app.metric.get() == "tps":
-                tps = float(v) if self.param.key == "tps" else float(self.app.center["tps"])
-                out.append(e["total"] / tps)
-            else:
-                out.append(e["total"])
-        return out
+        return xpos(self.data)
 
     def draw(self):
         if self.data is None:
             return
-        d, p = self.data, self.param
-        gran = self.app.gran.get()
-        ax = self.ax
-        self.fig.clear()
-        ax = self.ax = self.fig.add_subplot(111)
+        ax, _xs, self.series = draw_sweep(
+            self.fig, self.data, self.app.gran.get(), self.app.metric.get(),
+            self.app.ylog.get(), float(self.app.center["tps"]), self.app.center_text())
+        self.ax = ax
         xs = self._xpos()
-        rows = d["rows"]["mid"]
-        handles = {s: [] for s in SIDES}
-        infeasible_any = {s: False for s in SIDES}
-        self.series = {}
-        ymax = 0.0
-        for side in SIDES:
-            ys = self._ys(rows, side, d["xs"])
-            self.series[side] = ys
-            labels = [motor.level_label(side, r[side], gran) for r in rows]
-            colors = level_colors(labels, ys, side)
-            st = SIDE_STYLE[side]
-            # low/high bandi
-            if "low" in d["rows"]:
-                lo = self._ys(d["rows"]["low"], side, d["xs"])
-                hi = self._ys(d["rows"]["high"], side, d["xs"])
-                bx = [xv for xv, a, b in zip(xs, lo, hi) if a is not None and b is not None]
-                if bx:
-                    ax.fill_between(
-                        bx, [a for a, b in zip(lo, hi) if a is not None and b is not None],
-                        [b for a, b in zip(lo, hi) if a is not None and b is not None],
-                        color=matplotlib.colormaps[SIDE_CMAP[side]](0.6), alpha=0.13,
-                        lw=0, zorder=1)
-                    ymax = max(ymax, max(b for b in hi if b is not None))
-            segs = motor.segments(rows, side, gran)
-            prev_last = None
-            for k, (lab, idx) in enumerate(segs):
-                if lab is None:
-                    infeasible_any[side] = True
-                    prev_last = None
-                    continue
-                ix = ([prev_last] if prev_last is not None else []) + idx
-                ax.plot([xs[i] for i in ix], [ys[i] for i in ix], color=colors[lab],
-                        ls=st["ls"], lw=2, zorder=3)
-                ax.plot([xs[i] for i in idx], [ys[i] for i in idx], color=colors[lab],
-                        ls="none", marker=st["marker"], ms=4, zorder=4)
-                if k > 0 and prev_last is not None:
-                    # seviye degisim noktasi: buyuk isaret (renge ek ikinci kodlama)
-                    ax.plot(xs[idx[0]], ys[idx[0]], marker="D", ms=7, color=colors[lab],
-                            mec="white", mew=1.2, zorder=5)
-                prev_last = idx[-1]
-                ymax = max(ymax, max(ys[i] for i in idx))
-            for lab in dict.fromkeys(l for l in labels if l is not None):
-                handles[side].append(Line2D([], [], color=colors[lab], ls=st["ls"], lw=2,
-                                            marker=st["marker"], ms=5,
-                                            label=f"{SIDE_NAME[side]} · {lab}"))
-        # kurulamaz isaretleri
-        for side, yoff in (("mainframe", 0.02), ("x86", 0.05)):
-            if infeasible_any[side]:
-                pts = [xs[i] for i, r in enumerate(rows) if r[side] is None]
-                ax.plot(pts, [yoff] * len(pts), transform=ax.get_xaxis_transform(),
-                        ls="none", marker="x", ms=7, color=MUTED, zorder=5)
-                na = any(r.get("x86_yok") for r in rows) if side == "x86" else False
-                handles[side].append(Line2D([], [], ls="none", marker="x", color=MUTED,
-                                            label=f"{SIDE_NAME[side]} · kurulamaz "
-                                                  f"(girdi bu tarafta sağlanamıyor"
-                                                  + ("; redp_light: karşılığı yok)" if na else ")")))
-        # merkez
-        cx = d["center_x"]
-        if p.kind == "cat":
-            cpos = d["xs"].index(cx) if cx in d["xs"] else None
-        else:
-            cpos = float(cx) if cx is not None else None
-        if cpos is not None:
-            ax.axvline(cpos, color="#999999", ls=":", lw=1.3, zorder=2)
-            ax.text(cpos, 0.985, " merkez ", transform=ax.get_xaxis_transform(), ha="center",
-                    va="top", fontsize=8, color=MUTED, zorder=6,
-                    bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none"))
-        # eksenler
-        if p.kind == "cat":
-            ax.set_xticks(xs)
-            ax.set_xticklabels([p.fmt(v) for v in d["xs"]], rotation=30 if len(xs) > 6 else 0,
-                               ha="right" if len(xs) > 6 else "center", fontsize=9)
-        elif p.kind == "log":
-            ax.set_xscale("log")
-            ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: p.fmt(v)))
-        else:
-            ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: p.fmt(v)))
-        ax.set_xlabel(f"{p.title}" + (f" ({p.unit})" if p.unit else ""), color=TEXT)
-        ax.set_ylabel(METRICS[self.app.metric.get()], color=TEXT)
-        ax.yaxis.set_major_formatter(FuncFormatter(money))
-        if self.app.ylog.get():
-            ax.set_yscale("log")
-            ax.yaxis.set_major_formatter(FuncFormatter(money))
-        else:
-            ax.set_ylim(bottom=0, top=ymax * 1.08 if ymax > 0 else 1)
-        ax.grid(True, color=GRID, lw=0.8)
-        ax.set_axisbelow(True)
-        for s in ("top", "right"):
-            ax.spines[s].set_visible(False)
-        for s in ("left", "bottom"):
-            ax.spines[s].set_color("#bbbbbb")
-        ax.tick_params(colors=TEXT, labelsize=9)
-        band = " · gölge: low–high aralığı" if "low" in d["rows"] else ""
-        ax.set_title(f"{p.title}: yalnızca bu girdi değişiyor, diğerleri merkezde sabit\n"
-                     f"Merkez: {self.app.center_text()}   ·   seviye: "
-                     f"{motor.GRANULARITY[gran].split(' (')[0].lower()}{band}",
-                     fontsize=10, color=TEXT, loc="left")
-        if p.note:
-            ax.text(0.0, -0.13 if p.kind != "cat" else -0.2, p.note, transform=ax.transAxes,
-                    fontsize=8, color=MUTED)
-        # legend: iki sutun (mainframe | x86), cok seviyede kisalt
-        cols = []
-        for side in SIDES:
-            h = handles[side]
-            if len(h) > LEGEND_MAX:
-                extra = len(h) - LEGEND_MAX + 1
-                h = h[:LEGEND_MAX // 2] + [Line2D([], [], ls="none", label=(
-                    f"… {extra} seviye daha (tabloda)"))] + h[-(LEGEND_MAX // 2 - 1):]
-            cols.append(h)
-        n = max(len(c) for c in cols)
-        for c in cols:
-            c += [Line2D([], [], ls="none", label=" ")] * (n - len(c))
-        allh = cols[0] + cols[1]
-        self.fig.subplots_adjust(left=0.11, right=0.98, top=0.88,
-                                 bottom=min(0.62, 0.17 + 0.033 * n))
-        self.fig.legend(handles=allh, loc="lower center", ncol=2, fontsize=8, frameon=False,
-                        bbox_to_anchor=(0.5, 0.0), handlelength=3, columnspacing=2.5)
         self.tip = ax.annotate("", xy=(0, 0), xytext=(12, 12), textcoords="offset points",
                                fontsize=8, color=TEXT, zorder=10,
                                bbox=dict(boxstyle="round", fc="white", ec="#bbbbbb"))
@@ -474,6 +301,7 @@ class App:
         ttk.Checkbutton(bar, text="Y log", variable=self.ylog,
                         command=self.redraw).pack(side=tk.LEFT)
         ttk.Button(bar, text="CSV kaydet", command=self.save_csv).pack(side=tk.RIGHT)
+        ttk.Button(bar, text="PDF rapor…", command=self.save_pdf).pack(side=tk.RIGHT, padx=4)
         ttk.Button(bar, text="PNG kaydet", command=self.save_png).pack(side=tk.RIGHT, padx=4)
 
         main = ttk.PanedWindow(root, orient=tk.HORIZONTAL)
@@ -703,6 +531,28 @@ class App:
         if p:
             t.save_png(p)
             self.status.set(f"Kaydedildi: {p}")
+
+    def save_pdf(self):
+        """Merkez nokta icin 17 grafikli PDF rapor (rapor.py ile ayni)."""
+        import rapor
+        name = "referans_case01_varsayilan" if not self.path else \
+            rapor._slug(self.path, self.kosu)
+        p = filedialog.asksaveasfilename(defaultextension=".pdf", initialfile=f"{name}.pdf",
+                                         initialdir=rapor.OUT_DIR if os.path.isdir(rapor.OUT_DIR)
+                                         else None)
+        if not p:
+            return
+        center, info = dict(self.center), dict(self.info)
+        gran = self.gran.get()
+
+        def job(progress):   # rapor her zaman low / mid / high bandiyla (aralik ciktisi)
+            return rapor.build_report(center, info, p, gran, True, progress)
+
+        def done(res, err):
+            self.status.set(f"PDF rapor hatası: {err}" if err else f"PDF rapor kaydedildi: {res}")
+
+        self.worker.submit(job, done,
+                           lambda i, n: self.status.set(f"PDF rapor: grafik {i}/{n} hesaplanıyor"))
 
     def save_csv(self):
         t = self.current_tab()

@@ -1022,3 +1022,23 @@ Plan Hafta 1–2: Mainframe TCO genişletme (CICS, Db2, DS8900F, GDPS lisansı a
 - Kapsam statik mod: yıllık (A/B/C fiyatlama) ve NPV taramaları arayüzde yok; girdi dosyasındaki `yearly` / `npv` bayrakları yok sayılıp ekranda belirtiliyor.
 - Band her tarafın kendi low/high'ı; eşleştirilmiş senaryolar (KB-18, ortak parametreler iki tarafta aynı uçta) henüz seçenek değil.
 - Arayüzün dokümantasyonu Emirhan açıklamayı onayladıktan sonra yazılacak.
+
+## 2026-12-06 — Oturum 17: PDF duyarlılık raporları ve arayüz dokümantasyonu
+
+### 1. Aksiyon
+- Emirhan renk değişimi için **donanım sınıfı** ayrıntısını onayladı (z16 drawer özelliği / x86 düğüm boyu; topoloji değişimi dahil); varsayılan olarak kaldı.
+- **`src/arayuz/rapor.py`:** bir merkez nokta için 20 sayfalık PDF (A4 yatay): (1) merkez nokta: bütün girdiler, iki tarafın en ucuz feasible yapılandırması, $/ay, $/TPS-ay, low / mid / high, oran, okuma kılavuzu; (2) özet tablo: her girdinin taranan aralığı, seviye sayısı, kazanan bölgeleri; (3–19) her girdi için arayüzdeki grafiğin aynısı + otomatik yorum (kazanan bölgeleri ve MF/x86 oran aralığı, low / high senaryolarında kazanan, iki tarafın seviye parçaları ve maliyet aralıkları); (20) yöntem ve sınırlar. Rapor bandı her zaman içerir; band mid'in 3 katını aşarsa Y ekseni otomatik log.
+- `--tum-case`: kompakt demonun 12 case'indeki 50 koşunun her biri için PDF → `data/out/raporlar/case_NN_<ad>_kosuMM.pdf` (+ varsayılan merkez `referans_case01_varsayilan.pdf`). Arayüze "PDF rapor…" düğmesi.
+- Grafik çizimi `src/arayuz/cizim.py`'ye ayrıldı: arayüz ve rapor aynı fonksiyonu kullanıyor. Metinlerde `$` mathtext sanılıyordu (PG desteği sekmesinin notu); `text.parse_math` kapatıldı.
+- `motor.py`'ye `transitions()` (seviye parçaları) ve `winner_regions()` (kazanan bölgeleri) eklendi; `redp_light` merkezinde x86 "karşılığı yok" olarak işleniyor (ozet.py ile aynı kural).
+- **`docs/arayuz_dokumantasyonu_v1.md`:** amaç, bileşenler, merkez nokta, 17 girdinin ızgarası, seviye tanımı ve gerekçesi, renk kodlaması, aralık bandı, arayüz, PDF sayfaları, ilk okumalar, sınırlar. README güncellendi.
+
+### 2. Sebep
+- Emirhan'ın isteği (2026-12-06): "donanım sınıfı evet. detayları raporlara yazdıralım. grafikleri de barındıran pdf raporlar çıktılasın aynı zamanda runlar."
+
+### 3. Sonuç
+- Model koduna dokunulmadı. Testler: motor + rapor 8/8, x86 30/30, mainframe geçti. Rapor ~13 s (bantlı, 17 tarama × 3 senaryo); 50 koşunun hepsi ~10 dk'da üretildi (51 PDF, ~10 MB, `data/out/raporlar/`).
+
+### 4. Açık kalanlar
+- Yıllık mod ve NPV taramaları, KB-18 eşleştirilmiş senaryo bandı (Oturum 16'dan).
+- Kompakt demonun `calistir.py`'si PDF üretmiyor; case koşularının PDF'leri `rapor.py --tum-case` ile.

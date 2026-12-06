@@ -75,6 +75,23 @@ def test_range_levels_order():
         assert lo[side]["total"] < mid[side]["total"] < hi[side]["total"]
 
 
+def test_pdf_report_pages(tmp=None):
+    """PDF rapor: kapak + ozet + 17 grafik + yontem = 20 sayfa (bantsiz, hizli)."""
+    import tempfile
+    import matplotlib
+    matplotlib.use("Agg")
+    import rapor
+    c, info = motor.load_center(None)
+    path = os.path.join(tempfile.mkdtemp(), "r.pdf")
+    rapor.build_report(c, info, path, band=False)
+    with open(path, "rb") as f:
+        data = f.read()
+    import re
+    assert data.startswith(b"%PDF")
+    assert len(re.findall(rb"/Type\s*/Page(?!s)", data)) == 2 + len(motor.PARAMS) + 1
+    assert len(rapor.winner_lines(motor.sweep(c, "staff_ratio"))) == 3   # x86 ucuz -> MF ucuz
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):

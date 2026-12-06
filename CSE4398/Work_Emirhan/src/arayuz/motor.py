@@ -405,6 +405,39 @@ def table_rows(sw, level="mid"):
     return out
 
 
+# ------------------------------------------------------------------------------
+# Rapor icin yorum: seviye gecisleri ve kazanan bolgeleri
+# ------------------------------------------------------------------------------
+def transitions(sw, side, gran="donanim", level="mid"):
+    """Seviye parcalari: [(seviye | None, ilk x, son x, en dusuk $/ay, en yuksek $/ay)]."""
+    rows = sw["rows"][level]
+    out = []
+    for lab, idx in segments(rows, side, gran):
+        costs = [rows[i][side]["total"] for i in idx if rows[i][side] is not None]
+        out.append((lab, sw["xs"][idx[0]], sw["xs"][idx[-1]],
+                    min(costs) if costs else None, max(costs) if costs else None))
+    return out
+
+
+def winner_regions(sw, level="mid"):
+    """Ardisik ayni-kazanan bolgeleri: [(kazanan, ilk x, son x, min oran, max oran)];
+    oran = mainframe / x86 (iki taraf da kurulabildiginde)."""
+    out = []
+    for v, r in zip(sw["xs"], sw["rows"][level]):
+        m, xx = r["mainframe"], r["x86"]
+        if m and xx:
+            w, ratio = ("mainframe" if m["total"] < xx["total"] else "x86"), m["total"] / xx["total"]
+        else:
+            w, ratio = ("yalnizca mainframe" if m else ("yalnizca x86" if xx else "ikisi de kurulamaz")), None
+        if out and out[-1][0] == w:
+            last = out[-1]
+            rs = [q for q in (last[3], last[4], ratio) if q is not None]
+            out[-1] = (w, last[1], v, min(rs) if rs else None, max(rs) if rs else None)
+        else:
+            out.append((w, v, v, ratio, ratio))
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Tek-girdi duyarlilik taramasi (arayuzsuz)")
     ap.add_argument("--param", choices=list(PARAM_BY_KEY), required=True)
