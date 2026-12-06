@@ -1002,3 +1002,23 @@ Plan Hafta 1–2: Mainframe TCO genişletme (CICS, Db2, DS8900F, GDPS lisansı a
 
 ### 3. Sonuç
 - Model koduna dokunulmadı. Örneklerdeki ara değerler model çıktısıyla aynı (ör. 3931-524 10.119 TPS, fatura 1.753 MSU, yazılım $402.932; x86 927 TPS/çekirdek, p99 18,9 ms; M1 %99,962, X3 %99,9987; personel 41,6 FTE; başabaş 2,07).
+
+## 2026-12-06 — Oturum 16: sekmeli duyarlılık arayüzü
+
+### 1. Aksiyon
+- **`src/arayuz/motor.py` (tek-girdi tarama motoru):** verilen girdi seti merkez nokta; seçilen tek girdi bir ızgara üzerinde değişir, diğerleri merkezde sabit. Her noktada iki model aynı girdiyle çözülür (`mainframe_model.solve` ve `x86_model.solve`, `compare()` ile aynı çağrı) ve iki tarafın en ucuz feasible yapılandırması ile aylık maliyeti kaydedilir. 17 girdi: TPS, availability, RPO, RTO, latency hedefi ve persentili, veri hacmi ve büyümesi, iş yükü profili, nokta/aralık okuma ve yazma sayısı, x86 personel oranı, PG desteği, maskelenemeyen pay u, emtia fiyat dönemi, yedek hedefi. Merkez nokta varsayılan (Case 1) ya da kompakt demo case dosyası (`--input`, `--kosu`) ya da düz girdi sözlüğü. İsteğe bağlı low / mid / high (her taraf kendi `--range` tablosuyla).
+- **Seviye tanımı (renk değişimi):** üç ayrıntı. *Tam yapılandırma*: z16 kademesi (ör. 3931-524) / x86 düğüm sayısı × SKU; *donanım sınıfı* (varsayılan): z16 drawer özelliği (Max39/82/125/168/200) / x86 düğüm boyu; *mimari*: topoloji (M1–M4) / topoloji + yığın. Topoloji değişimi her ayrıntıda renk değiştirir.
+- **`src/arayuz/uygulama.py` (Tkinter + matplotlib):** solda merkez nokta formu (düzenlenebilir, dosyadan yüklenebilir), sağda alt alta sekmeler (Merkez nokta özeti + 17 girdi). Düz çizgi mainframe (mavi tonları), kesikli çizgi x86 (turuncu tonları); ton seviyenin ortalama maliyetine göre açık (ucuz) → koyu (pahalı); seviye değişim noktası ♦; kurulamayan noktalar ×; merkez noktalı dikey çizgi; legend iki sütun "taraf · seviye". Y ekseni $/ay ya da $/TPS-ay, log seçeneği, low–high gölge bandı, fareyle üzerine gelince iki tarafın yapılandırması ve maliyeti; altta nokta tablosu (merkez satırı vurgulu); PNG / CSV dışa aktarma. Hesaplar tek iş parçacığında sırayla (modeller global parametre değiştiriyor).
+- `src/arayuz/test_motor.py` (7 test), `src/arayuz/gereksinimler.txt` (matplotlib), `arayuz_baslat.bat` (Windows), README çalıştırma bölümü.
+
+### 2. Sebep
+- Emirhan'ın isteği (2026-12-06): verilen girdi merkez olsun, her input için ayrı karşılaştırma grafiği, yalnızca o input değişirken karşılaştırma nasıl değişiyor görülsün; feasible seviye artırılmak zorunda kalınca o tarafın rengi değişsin, legend taraf ve seviyeyi yazsın; masaüstü uygulaması gibi sekmeli.
+
+### 3. Sonuç
+- Model koduna dokunulmadı; motor merkezde CLI OZET'iyle aynı sonucu veriyor (10K: M1 3931-524 $1.179.197/ay, X1 PostgreSQL 3 × 2x8c $576.454/ay). Bir tarama (~40 nokta, iki taraf) < 1 s; low–high bandıyla ~3 s. Testler: motor 7/7, x86 30/30. 12 case'in bütün koşuları × 17 sekme × 3 seviye ayrıntısı hatasız çizildi.
+- Okunan ilk bulgular (merkez 10K): TPS taramasında mainframe donanım sınıfı ~40K'da Max39→Max82, ~70K'da Max125, 100K'da Max168; x86 ~40K'da PostgreSQL'den Oracle'a geçiyor. Availability'de %99,99'da M1→M2 / X1→X2, %99,995'te M3 / X3, %99,999'da M3 / X4 (Oracle); %99,9995'te yalnızca mainframe. Latency'de ≤ 5 ms iki taraf da kurulamıyor, 7 ms'de yalnızca mainframe.
+
+### 4. Açık kalanlar
+- Kapsam statik mod: yıllık (A/B/C fiyatlama) ve NPV taramaları arayüzde yok; girdi dosyasındaki `yearly` / `npv` bayrakları yok sayılıp ekranda belirtiliyor.
+- Band her tarafın kendi low/high'ı; eşleştirilmiş senaryolar (KB-18, ortak parametreler iki tarafta aynı uçta) henüz seçenek değil.
+- Arayüzün dokümantasyonu Emirhan açıklamayı onayladıktan sonra yazılacak.
