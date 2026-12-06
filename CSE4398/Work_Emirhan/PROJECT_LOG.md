@@ -1061,3 +1061,18 @@ Plan Hafta 1–2: Mainframe TCO genişletme (CICS, Db2, DS8900F, GDPS lisansı a
 
 ### 4. Açık kalanlar
 - Emirhan'ın onayını bekleyen model önerileri: K6 ölçümüyle kapasite köprüsü, ISV / araç yazılımı iki tarafa, x86 kullanım oranını aralık parametresi yapmak; %99,999 + RPO 0 için "en yakın feasible x86" satırı ve fizibilite / maliyet kazanımı ayrımı.
+
+## 2026-12-06 — Oturum 19: poster iskelet içeriği
+
+### 1. Aksiyon
+- `poster/poster_iskelet_v1.md`: A0 dikey, 3 sütunlu poster için yerleşim taslağı ve İngilizce metinler. Zorunlu bölümler (Introduction, Conclusion = sonuçlar, Technologies Used, References) + orta sütunda "Model: from inputs to outputs" akışı: 4 girdi grubu → kapasite köprüsü (1)–(2) → fizibilite (3)–(4) → maliyet (5)–(7) → çıktılar (8). Her denklemin altında tek satır türetim ve kaynak numarası; 9 kaynak `kaynaklar/KAYNAKCA.md`'den.
+- Sonuç bölümü: 4 satırlık tablo (1K, 10K referans, 10K %99,99 p99 10 ms, %99,999 + RPO 0), başabaş personel oranı 1,42–2,54, personel hariç fark 8–41× (yazılım), yalnız-mainframe SLA bölgesi (u ≥ ~0,1 koşulu).
+
+### 2. Sebep
+- Emirhan'ın isteği (2026-12-06): projeyi örnek posterler formatında, çok detaya girmeden, modeli girdiden çıktıya tarif ederek özetlemek.
+
+### 3. Sonuç
+- Model koduna dokunulmadı. Sayılar Demo Case 1, 2, 11, 13, 14 ve slayt S0/S1'den.
+
+### 4. Açık kalanlar
+- Başlık, yazar/danışman bilgisi, poster aracı (PowerPoint / LaTeX / Canva), Fig. 3 (başabaş bandı) üretilip üretilmeyeceği.
