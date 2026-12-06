@@ -12,7 +12,7 @@ Sayfalar (A4 yatay):
 Calistirma (Work_Emirhan klasorunden):
   python src/arayuz/rapor.py                                   # varsayilan merkez (Case 1)
   python src/arayuz/rapor.py --input sunum_demo/kompakt/inputs/case_04_availability.json --kosu 2
-  python src/arayuz/rapor.py --tum-case                        # 12 case'in butun kosulari
+  python src/arayuz/rapor.py --tum-case                        # butun case'lerin butun kosulari
   python src/arayuz/rapor.py --bantsiz --seviye kademe --cikti benim.pdf
 Varsayilan cikti klasoru: data/out/raporlar/
 """

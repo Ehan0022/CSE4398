@@ -202,7 +202,7 @@ OZET | mainframe | M1 3931-524 (24 CP) | $1,179,197/ay | $117.92/TPS
 OZET | x86       | X1 vSphere / VM / PostgreSQL+Patroni, 3 x 2x8c DB dugumu | $573,454/ay | $57.35/TPS
 ----------------------------------------------------------------------
 
---- kazanan haritasi (hizli): python src/tools/kazanan_haritasi.py --hizli  (cikis kodu 0, sha ed94aa36c747)
+--- kazanan haritasi (hizli): python src/tools/kazanan_haritasi.py --hizli  (cikis kodu 0, sha 346fdd13a12c)
 KAZANAN HARITASI (personel orani 1,0; hucre: kazanan oran/basabas personel orani)
   oran = mainframe / x86 aylik maliyet; basabas = x86 personeli bu katin uzerindeyse mainframe ucuz; 'MF tek' = yalnizca mainframe kurulabiliyor
 
@@ -243,7 +243,7 @@ HASSASIYET: %99,999 sinirinin maskelenemeyen platform payi u'ya bagliligi (10.00
   u=0.2   %99,999: MF tek (x86 yok) | %99,999 RPO0: MF tek (x86 yok) | %99,9995: MF tek (x86 yok)
   (ana deger u = 0.1; aralik 0,05 / 0,10 / 0,20)
 
-CSV: ..\data\out\kazanan_haritasi.csv
+CSV: ../data/out/kazanan_haritasi.csv
 
 ==============================================================================
 CASE 11 OZETI: iki tarafta en ucuz feasible yapilandirma ve aylik maliyet

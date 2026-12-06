@@ -1,19 +1,19 @@
-# Sunum Demosu: 12 Senaryo
+# Sunum Demosu: 14 Senaryo
 
-*Tarih: 2026-11-23, güncelleme 2026-11-24 (Değerlendirme #10) · Kod: `main` · Bütün sayılar modellerin gerçek koşusundan alındı.*
+*Tarih: 2026-11-23, güncelleme 2026-11-24 (Değerlendirme #10), 2026-12-06 (Case 13–14) · Kod: `main` · Bütün sayılar modellerin gerçek koşusundan alındı.*
 
 > **Değerlendirme #10 notu (2026-11-24).** Modele iki tarafta simetrik ITIC platform kesinti terimi, M3 ↔ X3 kurtarma paritesi, personel girdisine zIIP işinin eklenmesi ve SLA'ya bağlı zorunlu PostgreSQL desteği girdi. Case 1, 2, 4, 9, 10 tabloları yeni koşulardan güncellendi; Case 11 ve 12 yeni. Case 3, 5, 6, 7, 8 tablolarındaki mutlak değerler Değ #10 öncesidir (mainframe ~+%3,5, x86 ~+%7 kayar; mekanizma ve sıralama değişmez); güncel değerler `ciktilar/` dosyalarındadır.
 
-Bu doküman hocaya canlı gösterilecek 12 demo girdisini anlatır. Her senaryo çıktının **farklı bir kısmını** oynatır: TPS ölçeği, latency, availability, veri hacmi, iş yükü, yedek hedefi, fiyatlama stratejisi, personel oranı, NPV ufku ve belirsizlik aralığı; son ikisi mainframe'in kazandığı bölgeleri gösterir. Her biri için komut, çıktı özeti ve neyin neden değiştiği yazılıdır.
+Bu doküman hocaya canlı gösterilecek 14 demo girdisini anlatır. Her senaryo çıktının **farklı bir kısmını** oynatır: TPS ölçeği, latency, availability, veri hacmi, iş yükü, yedek hedefi, fiyatlama stratejisi, personel oranı, NPV ufku ve belirsizlik aralığı; Case 11–13 mainframe'in kazandığı bölgeleri, Case 14 iki tarafın eşit olduğu başabaş noktalarını gösterir. Her biri için komut, çıktı özeti ve neyin neden değiştiği yazılıdır.
 
 **Tekrar üretmek için** (`Work_Emirhan` klasöründen):
 
 ```
-python sunum_demo/demo_calistir.py          # 12 senaryonun hepsi, ~20 saniye
+python sunum_demo/demo_calistir.py          # 14 senaryonun hepsi, ~25 saniye
 python sunum_demo/demo_calistir.py 4 8      # yalnızca Case 4 ve Case 8
 ```
 
-Betik 51 komutu koşturur, tam çıktıları `sunum_demo/ciktilar/case_NN_*.txt` dosyalarına yazar ve sonda **51 komutun hepsinin birbirinden farklı çıktı verdiğini** SHA-256 ile doğrular (`ciktilar/demo_ozet.txt`). Aynı çıktıyı verecek tekrarlar (ör. Case 2'deki 10K noktası) bilinçli olarak çıkarıldı ve ilgili case'e atıfla verildi.
+Betik 63 komutu koşturur, tam çıktıları `sunum_demo/ciktilar/case_NN_*.txt` dosyalarına yazar ve sonda **63 komutun hepsinin birbirinden farklı çıktı verdiğini** SHA-256 ile doğrular (`ciktilar/demo_ozet.txt`). Aynı çıktıyı verecek tekrarlar (ör. Case 2'deki 10K noktası) bilinçli olarak çıkarıldı ve ilgili case'e atıfla verildi.
 
 **Case özeti:** her model koşusu bir OZET bloğuyla biter (iki tarafta en ucuz feasible yapılandırma ve aylık maliyet; `src/ozet.py`). Betik bunları toplar ve her `ciktilar/case_NN_*.txt` dosyasının **sonuna CASE ÖZETİ** yazar; ekrana da yalnızca bu özet basılır (eski ayrıntı satırları için `--ayrinti`). Örnek (Case 1):
 
@@ -24,7 +24,7 @@ CASE 1 OZETI: iki tarafta en ucuz feasible yapilandirma ve aylik maliyet
     x86:       X1 vSphere / VM / PostgreSQL+Patroni, 3 x 2x8c DB dugumu  $576,454/ay  $57.65/TPS
 ```
 
-Kompakt kopyada (`kompakt/calistir.py`, argümansız) 12 case'in tam çıktısı tek dosyada alt alta toplanır: `kompakt/case_sonuclari.txt`.
+Kompakt kopyada (`kompakt/calistir.py`, argümansız) 14 case'in tam çıktısı tek dosyada alt alta toplanır: `kompakt/case_sonuclari.txt`.
 
 Özet satırı her zaman iki tarafı da çözer: yalnızca mainframe komutu olan case'lerde (3, 5, 6, 7, 8) x86 tarafı aynı girdilerle hesaplanır. `--range` / `--npv` koşularında özet mid / 1. yıl statik değerdir; yıllık modda (Case 8) mainframe A / B / C'nin en ucuzu, x86 tepeye göre kurulu yığındır. Kurulamayan taraf `kurulamaz`, `redp_light` için x86 `karşılığı yok` yazılır.
 
@@ -46,6 +46,8 @@ Kompakt kopyada (`kompakt/calistir.py`, argümansız) 12 case'in tam çıktısı
 | 10 | NPV ufku + aralık | Yıllık kademe yolu, seviyelendirilmiş maliyet, low/mid/high, eşleştirilmiş senaryolar | Sonuç bir nokta değil bir bölge: oran 1,20 – 6,80 |
 | 11 | Availability üst uç | Fizibilite (yalnızca bir taraf kurulabilir), PG desteği, u duyarlılığı, kazanan haritası | %99,999 + RPO 0 ve %99,9995'te yalnızca mainframe kurulabilir |
 | 12 | Maliyetle kazanma | Eşleştirilmiş senaryolar 30K / 50K, personel oranı 2,5 | Mainframe lehine köşede 30K'dan itibaren mainframe ucuz |
+| 13 | Mainframe kazanır | Sıkı latency + yüksek availability, ölçek, personel oranı; yalnız-mainframe noktaları | p99 10 ms + %99,99'da başabaş 1,42'ye iner; 1,5'te mainframe ucuz |
+| 14 | Başabaş | Personel oranı = o girdinin başabaşı | İki taraf %0,3 içinde eşit; başabaş 1,42 – 2,54 |
 
 ---
 
@@ -316,6 +318,44 @@ Mainframe lehine senaryoda %99,999'dan itibaren bütün TPS'lerde, 50K'da ise %9
 
 ---
 
+## Case 13: Mainframe kazanır (2026-12-06)
+
+**Komutlar:** `python src/x86_model.py ... --compare` (7 koşu; model değişmedi, yalnızca girdiler)
+
+| Koşu | Mainframe | x86 | Oran MF/x86 | Kazanan |
+|---|---|---|---|---|
+| 10K, %99,99, p99 10 ms, personel 1,5 | M2 3931-714 · $133,83 | X4 Oracle, 16 × 2×8c · $139,43 | **0,96** | mainframe (maliyet) |
+| 10K, %99,995, p99 10 ms, personel 1,75 | M3 3931-714 · $145,70 | X4 Oracle, 16 × 2×8c · $156,97 | **0,93** | mainframe (maliyet) |
+| 50K, %99,999, personel 2,0 | M3 3931-759 · $82,34 | X4 Oracle, 10 × 2×12c · $92,91 | **0,89** | mainframe (maliyet) |
+| 100K, personel 2,25 | M1 3931-7E1 · $61,59 | X1 Oracle, 7 × 2×16c · $66,19 | **0,93** | mainframe (maliyet) |
+| 10K, p99 7 ms | M1 3931-725 · $131,45 | kurulamaz | – | yalnız mainframe (fizibilite) |
+| 50K, %99,99, p99 10 ms | M2 3931-7J0 · $99,39 | kurulamaz | – | yalnız mainframe (fizibilite) |
+| 50K, %99,9995 | M3 3931-759 · $82,34 | kurulamaz | – | yalnız mainframe (fizibilite) |
+
+**Neden böyle:** Personel nötr (1,0) ve mid'de mainframe hiçbir girdi bileşiminde maliyetle kazanmıyor: 1.024 noktalık bir taramada (TPS 1K–100K × availability × RPO × latency × iş yükü × DB × veri hacmi) en düşük oran 1,28 (10K, %99,99, p99 10 ms). Fark personel dışı kalemlerde (10K referansta personel hariç $618 K vs $15 K). Bu yüzden maliyet kazanımı personel oranıyla gelir; ama başabaş oranı girdiye göre çok değişir. Sıkı latency (p99 10 ms) ve yüksek availability birlikte x86'yı düşük kullanımlı, çok düğümlü Oracle aktif-aktife (X4, 16 düğüm) zorlar; başabaş 2,07'den 1,42'ye iner. Kart onayı gibi düşük gecikmeli, kesintisiz iş yükünde x86 personelinin mainframe'in 1,5 katı olması mainframe'i ucuz yapmaya yeter. Son üç koşu maliyet değil fizibilite kazanımıdır: x86 hedefi hiç sağlayamaz; sınırlar ITIC ve u varsayımına koşulludur (Case 11).
+
+**Sunumda vurgulanacak:** "Mainframe hangi iş yükünde kazanır?" sorusunun cevabı: düşük gecikme + yüksek availability bir aradaysa küçük bir personel farkı yeter; düşük hedefte (referans) personelin 2 katından fazla olması gerekir.
+
+---
+
+## Case 14: Başabaş noktaları (2026-12-06)
+
+**Komutlar:** `python src/x86_model.py --staff-ratio <başabaş> ... --compare` (5 koşu)
+
+| Koşu | Mainframe $/TPS | x86 $/TPS | Fark |
+|---|---|---|---|
+| 10K referans, personel 2,07 | 117,92 | 117,70 | %0,2 |
+| 1K, personel 2,54 | 299,85 | 299,39 | %0,2 |
+| 100K, personel 2,09 | 61,59 | 61,69 | %0,2 |
+| 10K, %99,99, p99 10 ms, personel 1,42 | 133,83 | 133,82 | %0,0 |
+| 50K, %99,999, personel 1,76 | 82,34 | 82,52 | %0,2 |
+
+**Neden böyle:** Mid'de iki tarafı eşitleyen tek girdi personel oranıdır (x86'ya özgü personel çarpanı). Başabaş değeri (`--compare` çıktısındaki "basabas personel orani") girdiye göre 1,42 ile 2,54 arasında değişir: küçük ölçekte (1K) mainframe'in sabit tabanı ağır basar ve x86'nın 2,5 kat personeli gerekir; sıkı latency + yüksek availability x86'yı pahalılaştırır ve eşik 1,42'ye iner. Tezde tek bir crossover noktası yerine bu eşik aralığı verilmelidir.
+
+**Sunumda vurgulanacak:** bu tablo crossover bölgesinin kendisidir: "x86 personeli mainframe personelinin 1,4 – 2,5 katını aşarsa mainframe ucuz."
+
+---
+
 ## Demo akışı önerisi (18 dakika)
 
 1. Case 1 (2 dk): taban çizgisi ve başabaş oranı.
@@ -324,6 +364,7 @@ Mainframe lehine senaryoda %99,999'dan itibaren bütün TPS'lerde, 50K'da ise %9
 4. Case 4 ve 5 (3 dk): availability ve veri hacmi, tam yığın.
 5. Case 8 (2 dk): CoD/TFP, x86'da karşılığı yok.
 6. Case 9 ve 10 (3 dk): personel ve belirsizlik → crossover bölgesi.
-7. Case 11 ve 12 (3 dk): mainframe'in kazandığı bölgeler ve kazanan haritası.
+7. Case 11, 12 ve 13 (4 dk): mainframe'in kazandığı bölgeler ve kazanan haritası.
+8. Case 14 (1 dk): başabaş eşikleri, crossover bölgesi.
 
 Case 7 soru gelirse gösterilir.

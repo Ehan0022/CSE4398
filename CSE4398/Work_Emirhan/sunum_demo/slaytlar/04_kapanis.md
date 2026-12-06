@@ -18,10 +18,12 @@
 | 10 | NPV / aralık (mid) | M1 3931-524 · $117,92 | X1 PG, 3 × 2×8c · $57,65 |
 | 11 | %99,999 + RPO 0 | M3 3931-524 · $138,35 | **kurulamaz** |
 | 12 | 50K TPS, personel oranı 2,5 | M1 3931-759 · $71,35 | X1 Oracle, 7 × 2×8c · $89,66 |
+| 13 | 10K, %99,99, p99 10 ms, personel 1,5 | M2 3931-714 · $133,83 | X4 Oracle aktif-aktif, 16 × 2×8c · $139,43 |
+| 14 | 10K, %99,99, p99 10 ms, personel 1,42 (başabaş) | M2 3931-714 · $133,83 | X4 Oracle aktif-aktif, 16 × 2×8c · $133,82 |
 
 Değerler aylık $/TPS. Her case çıktısı bu biçimde biter (`ciktilar/case_NN_*.txt` sonundaki CASE ÖZETİ; her koşunun son satırları `OZET | taraf | yapılandırma | aylık | $/TPS`).
 
-**Veri / kaynak:** `python sunum_demo/demo_calistir.py` (51 komut, 2026-11-24); `src/ozet.py`.
+**Veri / kaynak:** `python sunum_demo/demo_calistir.py` (63 komut, 2026-12-06); `src/ozet.py`.
 
 **Tasarım gerekçesi:** Her koşu iki tarafı aynı girdiyle çözer ve yalnızca kazanan yapılandırmayı ve maliyetini özetler; ayrıntı (döküm, aralık, NPV) koşunun yukarısındadır. Yalnızca mainframe komutu olan case'lerde de x86 tarafı hesaplanır, böylece her satır bir karşılaştırmadır.
 

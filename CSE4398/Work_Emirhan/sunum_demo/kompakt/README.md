@@ -7,17 +7,17 @@ Sunumda girdileri ve çıktıları kod üzerinde göstermek için. Model kodunun
 | Yol | Ne |
 |---|---|
 | `calistir.py` | `inputs/` altındaki bütün case'leri sırayla çalıştırır: her koşu için girdiyi, modelin ona karşılık gelen komutunu ve çıktıyı basar |
-| `inputs/case_01_referans.json` … `case_12_maliyet_kazanan.json` | 12 case, 50 koşu (ana demodaki senaryoların aynısı; ana demodaki kazanan haritası aracı burada yok); her koşuda tam girdi seti |
+| `inputs/case_01_referans.json` … `case_14_basabas.json` | 14 case, 62 koşu (ana demodaki senaryoların aynısı; ana demodaki kazanan haritası aracı burada yok); her koşuda tam girdi seti |
 | `inputs/_fiyat_parametreleri.json` | Modelin 43 kaynaklı fiyat/maliyet parametresi (senaryo girdisi değil; `prices` ile değiştirilir) |
 | `kod/common_model.py`, `mainframe_model.py`, `x86_model.py` | `src/` kopyası, yalnızca girdi okuma eklendi |
 | `kod/veri/` | Modelin okuduğu iki veri tablosu (z16 A01 kademeleri, DS8900F) |
 | `ciktilar/` | `calistir.py`'nin yazdığı tam çıktılar (case başına bir dosya) |
-| `case_sonuclari.txt` | Çalıştırılan bütün case'lerin tam çıktıları sırayla, tek dosyada alt alta (argümansız çalıştırmada 12 case); her case CASE ÖZETİ ile biter |
+| `case_sonuclari.txt` | Çalıştırılan bütün case'lerin tam çıktıları sırayla, tek dosyada alt alta (argümansız çalıştırmada 14 case); her case CASE ÖZETİ ile biter |
 
 ## Çalıştırma
 
 ```
-python sunum_demo/kompakt/calistir.py              # bütün case'ler; 12'si de case_sonuclari.txt'ye alt alta
+python sunum_demo/kompakt/calistir.py              # bütün case'ler; 14'ü de case_sonuclari.txt'ye alt alta
 python sunum_demo/kompakt/calistir.py --ayrinti    # OZET'e ek olarak ozet_deseni satırları
 python sunum_demo/kompakt/calistir.py 3 7          # yalnızca Case 3 ve 7
 python sunum_demo/kompakt/calistir.py 4 --adim     # her koşudan önce Enter bekler (canlı sunum)
@@ -77,7 +77,7 @@ Yeni bir senaryo için bir case dosyasını kopyalayıp `girdi` değerlerini de�
 2. `mainframe_model.py` ve `x86_model.py`: `--input` / `--kosu` seçenekleri ve `parse_args` çağrısı girdiyi dosyadan genişletir. Girdi aynı argparse yolundan geçtiği için doğrulama ve varsayılanlar komut satırıyla birebir aynıdır.
 3. `mainframe_model.py`: veri klasörü `../data` yerine `kod/veri`.
 
-Model hesabına dokunulmadı. `calistir.py` her koşunun çıktısını orijinal `src/` koduyla üretilmiş çıktıyla (`sunum_demo/ciktilar/`) SHA-256 üzerinden karşılaştırır. Son koşu (2026-11-24): 50 koşunun 50'si aynı. Bu, varsayılanların açıkça yazılmasının sonucu değiştirmediğini de gösterir.
+Model hesabına dokunulmadı. `calistir.py` her koşunun çıktısını orijinal `src/` koduyla üretilmiş çıktıyla (`sunum_demo/ciktilar/`) SHA-256 üzerinden karşılaştırır. Son koşu (2026-12-06): 62 koşunun 62'si aynı. Bu, varsayılanların açıkça yazılmasının sonucu değiştirmediğini de gösterir.
 
 Model `src/` altında değişirse bu kopya eskir. O durumda üç dosya yeniden kopyalanıp yukarıdaki üç değişiklik tekrar uygulanmalıdır.
 
@@ -85,4 +85,4 @@ Model `src/` altında değişirse bu kopya eskir. O durumda üç dosya yeniden k
 
 Her koşu, modelin OZET bloğuyla biter: iki tarafta en ucuz feasible yapılandırma ve aylık maliyet (`kod/ozet.py`, `src/ozet.py` ile aynı). `calistir.py` ekrana varsayılan olarak yalnızca bu satırları basar ve her `ciktilar/case_NN_*.txt` dosyasının sonuna bütün koşuların CASE ÖZETİ'ni yazar (biçim ana demodakiyle aynı).
 
-Argümansız `python sunum_demo/kompakt/calistir.py`, 12 case'in tam çıktısını içindekiler listesiyle birlikte `kompakt/case_sonuclari.txt` dosyasına sırayla yazar; dosyanın sonunda orijinal kodla karşılaştırma satırı vardır. Case seçilerek çalıştırılırsa (ör. `3 7`) dosya yalnızca o case'leri içerir.
+Argümansız `python sunum_demo/kompakt/calistir.py`, 14 case'in tam çıktısını içindekiler listesiyle birlikte `kompakt/case_sonuclari.txt` dosyasına sırayla yazar; dosyanın sonunda orijinal kodla karşılaştırma satırı vardır. Case seçilerek çalıştırılırsa (ör. `3 7`) dosya yalnızca o case'leri içerir.

@@ -49,6 +49,6 @@ python src/arayuz/uygulama.py --input sunum_demo/kompakt/inputs/case_11_availabi
 python src/arayuz/motor.py --param tps --aralik  # aynı tarama arayüzsüz, tablo olarak
 python src/arayuz/rapor.py                       # PDF rapor: merkez özeti + 17 grafik + yorum (data/out/raporlar/)
 python src/arayuz/rapor.py --input sunum_demo/kompakt/inputs/case_04_availability.json --kosu 2
-python src/arayuz/rapor.py --tum-case            # 12 case'in 50 koşusunun her biri için PDF (~10 dk)
+python src/arayuz/rapor.py --tum-case            # 14 case'in 62 koşusunun her biri için PDF (~13 dk)
 python src/arayuz/test_motor.py
 ```

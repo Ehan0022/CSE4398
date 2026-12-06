@@ -1,5 +1,5 @@
 ==============================================================================
-CASE SONUCLARI: kompakt sunum demosu, 12 case
+CASE SONUCLARI: kompakt sunum demosu, 14 case
 Her case: kosularin tam ciktisi, sonunda CASE OZETI (iki tarafta en ucuz feasible yapilandirma ve aylik maliyet).
 Icerik:
   Case  1: Referans nokta: 10K TPS, oltp_rw, %99,9, 20 TB
@@ -14,6 +14,8 @@ Icerik:
   Case 10: NPV ufku (3 / 5 / 10 yil) ve belirsizlik araligi (--range)
   Case 11: Yuksek availability: %99,999 + RPO 0'da yalniz mainframe; u ve destek duyarliligi
   Case 12: Maliyette kazanan bolge: 30K / 50K'da eslestirilmis senaryolar ve personel orani 2,5
+  Case 13: Mainframe kazanir: siki latency + yuksek availability, olcek ve personel orani; yalniz-mainframe noktalari
+  Case 14: Basabas: personel orani basabas degerinde iki taraf %0,3 icinde esit
 ==============================================================================
 
 ==============================================================================
@@ -2893,4 +2895,537 @@ CASE 12 OZETI: iki tarafta en ucuz feasible yapilandirma ve aylik maliyet
     x86:       X1 vSphere / VM / Oracle, 7 x 2x8c DB dugumu                 $4,483,009/ay  $89.66/TPS
 
 ==============================================================================
-Orijinal kodla karsilastirma: 50 kosu ayni, 0 farkli, 0 karsilastirilamadi.
+CASE 13: Mainframe kazanir: siki latency + yuksek availability, olcek ve personel orani; yalniz-mainframe noktalari
+==============================================================================
+--- kart onayi 10K, %99,99, p99 10 ms, personel 1,5: --input case_13_mainframe_kazanir.json --kosu 1  [{"tps": 10000, "workload": "oltp_rw", "availability": 0.9999, "rpo_seconds": null, "rto_minutes": null, "latency_ms": 10, "latency_percentile": 99, "data_tb": 20, "data_growth": 0.15, "sql_reads": null, "sql_range_reads": null, "sql_writes": null, "staff_ratio": 1.5, "pg_support": null, "unmasked_share": null, "db": null, "hypervisor": null, "placement": null, "price_epoch": "2025-mid", "allow_extrapolation": false, "compare": true, "range": false, "npv": false, "years": 5, "discount_rate": 0.07, "tps_growth": 0.1, "yearly": false, "preset": null, "avg_tps": 10000, "prices": null}]  (cikis kodu 0, sha 51098f1c47b1)
+======================================================================
+x86 FEASIBILITY MODELI (STATIK)
+======================================================================
+  Girdi: 10,000 TPS | is yuku=oltp_rw | uptime hedefi=99.990000% | fiyat donemi=2025-mid
+         latency hedefi: p99 <= 10 ms
+     is yuku profili: oltp_rw: 10 nokta + 4 aralik okuma + 4 yazma, x86 goreli agirlik=1.00, IOPS=5.80
+     kopru: 91.0 TPS / SPECint / cekirdek x 9.81 SPECint/cekirdek
+  -> SECILEN YIGIN: vSphere / VM / Oracle
+  -> SECILEN TOPOLOJI: X4: Iki site aktif-aktif [Adaptive continuity; Platinum (GoldenGate aktif-aktif)]
+     availability: 99.99881% (aralik 99.98667% - 99.99996%) | RPO 5 s, RTO 0.25 dk
+  -> VERITABANI DUGUMU: R760-sinifi 2x8c (16 cekirdek); site basina {'A': 8, 'B': 8}; RAC 8 dugum (N+1)
+     cekirdek basina 847 TPS; yuku tasiyan ham verim 94,902 TPS; kullanim %10.5 (tavan %11.6)
+     sabit gecikme (ag + I/O + replikasyon) 3.85 ms; p99 ~ 9.93 ms (hedef 10 ms)
+     uygulama katmani: 0.9 mesgul cekirdek -> site basina 2 x 2x8c
+     toplam 21 fiziksel sunucu, 336 cekirdek
+     AYLIK maliyet: $1,394,284  ($139.43/TPS)
+       yazilim/abonelik: $261,114  (Oracle $247,632)
+       donanim:  $3,916   bakim: $979   enerji: $793
+       personel: $1,052,317  (77.9 FTE, oran 1.5)
+       storage:  $3,136  (site A: 1 AFA (76 TB ham); site B: 1 AFA (61 TB ham))
+       yedekleme: $4,772  (cos_onprem, site basina 86 TB)
+       uretim disi: $67,257  (NONPROD_FACTOR_X86=0.5)
+     DR payi %9.7; uygulama katmani payi %0.3
+     fiyat modu: kaynakli fiyat seti
+  Yigin secim motoru (yigin basina en ucuz):
+     $  1,394,284  vSphere / VM / Oracle                      X4 2x8c k=8
+
+
+KARSILASTIRMA (10,000 TPS, ayni girdiler, fiyat donemi 2025-mid)
+  mainframe: $   1,338,335/ay  ($133.83/TPS)  M2 3931-714
+  x86:       $   1,394,284/ay  ($139.43/TPS)  vSphere / VM / Oracle X4 2x8c
+  oran (mainframe / x86): 0.96
+  personel haric: mainframe $749,037 | x86 $341,967 (oran 2.19)
+  personel orani 1.25: x86 $1,218,898/ay ($121.89/TPS)
+  personel orani 2: x86 $1,745,057/ay ($174.51/TPS)
+  konsolide edilmemis park senaryosu (tavan %17.5, ana aralikta degil): x86 $1,394,284/ay ($139.43/TPS), personel haric $341,967; vSphere / VM / Oracle X4 2x8c k=8
+  uretim disi stres senaryosu (NONPROD_FACTOR_X86=2, aralikta degil): x86 $1,596,055/ay ($159.61/TPS)
+  basabas personel orani: 1.42  (x86 personeli, ayni is yuku icin mainframe personelinin 1.42 katindan azsa x86 ucuz)
+
+----------------------------------------------------------------------
+OZET: iki tarafta en ucuz feasible yapilandirma (10,000 TPS)
+OZET | mainframe | M2 3931-714 (14 CP) | $1,338,335/ay | $133.83/TPS
+OZET | x86       | X4 vSphere / VM / Oracle, 16 x 2x8c DB dugumu | $1,394,284/ay | $139.43/TPS
+----------------------------------------------------------------------
+
+--- 10K, %99,995, p99 10 ms, personel 1,75: --input case_13_mainframe_kazanir.json --kosu 2  [{"tps": 10000, "workload": "oltp_rw", "availability": 0.99995, "rpo_seconds": null, "rto_minutes": null, "latency_ms": 10, "latency_percentile": 99, "data_tb": 20, "data_growth": 0.15, "sql_reads": null, "sql_range_reads": null, "sql_writes": null, "staff_ratio": 1.75, "pg_support": null, "unmasked_share": null, "db": null, "hypervisor": null, "placement": null, "price_epoch": "2025-mid", "allow_extrapolation": false, "compare": true, "range": false, "npv": false, "years": 5, "discount_rate": 0.07, "tps_growth": 0.1, "yearly": false, "preset": null, "avg_tps": 10000, "prices": null}]  (cikis kodu 0, sha b7f893a2c16d)
+======================================================================
+x86 FEASIBILITY MODELI (STATIK)
+======================================================================
+  Girdi: 10,000 TPS | is yuku=oltp_rw | uptime hedefi=99.995000% | fiyat donemi=2025-mid
+         latency hedefi: p99 <= 10 ms
+     is yuku profili: oltp_rw: 10 nokta + 4 aralik okuma + 4 yazma, x86 goreli agirlik=1.00, IOPS=5.80
+     kopru: 91.0 TPS / SPECint / cekirdek x 9.81 SPECint/cekirdek
+  -> SECILEN YIGIN: vSphere / VM / Oracle
+  -> SECILEN TOPOLOJI: X4: Iki site aktif-aktif [Adaptive continuity; Platinum (GoldenGate aktif-aktif)]
+     availability: 99.99881% (aralik 99.98667% - 99.99996%) | RPO 5 s, RTO 0.25 dk
+  -> VERITABANI DUGUMU: R760-sinifi 2x8c (16 cekirdek); site basina {'A': 8, 'B': 8}; RAC 8 dugum (N+1)
+     cekirdek basina 847 TPS; yuku tasiyan ham verim 94,902 TPS; kullanim %10.5 (tavan %11.6)
+     sabit gecikme (ag + I/O + replikasyon) 3.85 ms; p99 ~ 9.93 ms (hedef 10 ms)
+     uygulama katmani: 0.9 mesgul cekirdek -> site basina 2 x 2x8c
+     toplam 21 fiziksel sunucu, 336 cekirdek
+     AYLIK maliyet: $1,569,671  ($156.97/TPS)
+       yazilim/abonelik: $261,114  (Oracle $247,632)
+       donanim:  $3,916   bakim: $979   enerji: $793
+       personel: $1,227,703  (90.9 FTE, oran 1.75)
+       storage:  $3,136  (site A: 1 AFA (76 TB ham); site B: 1 AFA (61 TB ham))
+       yedekleme: $4,772  (cos_onprem, site basina 86 TB)
+       uretim disi: $67,257  (NONPROD_FACTOR_X86=0.5)
+     DR payi %8.6; uygulama katmani payi %0.2
+     fiyat modu: kaynakli fiyat seti
+  Yigin secim motoru (yigin basina en ucuz):
+     $  1,569,671  vSphere / VM / Oracle                      X4 2x8c k=8
+
+
+KARSILASTIRMA (10,000 TPS, ayni girdiler, fiyat donemi 2025-mid)
+  mainframe: $   1,457,024/ay  ($145.70/TPS)  M3 3931-714
+  x86:       $   1,569,671/ay  ($156.97/TPS)  vSphere / VM / Oracle X4 2x8c
+  oran (mainframe / x86): 0.93
+  personel haric: mainframe $811,603 | x86 $341,967 (oran 2.37)
+  personel orani 1.25: x86 $1,218,898/ay ($121.89/TPS)
+  personel orani 2: x86 $1,745,057/ay ($174.51/TPS)
+  konsolide edilmemis park senaryosu (tavan %17.5, ana aralikta degil): x86 $1,569,671/ay ($156.97/TPS), personel haric $341,967; vSphere / VM / Oracle X4 2x8c k=8
+  uretim disi stres senaryosu (NONPROD_FACTOR_X86=2, aralikta degil): x86 $1,771,441/ay ($177.14/TPS)
+  basabas personel orani: 1.59  (x86 personeli, ayni is yuku icin mainframe personelinin 1.59 katindan azsa x86 ucuz)
+
+----------------------------------------------------------------------
+OZET: iki tarafta en ucuz feasible yapilandirma (10,000 TPS)
+OZET | mainframe | M3 3931-714 (14 CP) | $1,457,024/ay | $145.70/TPS
+OZET | x86       | X4 vSphere / VM / Oracle, 16 x 2x8c DB dugumu | $1,569,671/ay | $156.97/TPS
+----------------------------------------------------------------------
+
+--- 50K, %99,999, personel 2,0: --input case_13_mainframe_kazanir.json --kosu 3  [{"tps": 50000, "workload": "oltp_rw", "availability": 0.99999, "rpo_seconds": null, "rto_minutes": null, "latency_ms": null, "latency_percentile": 99, "data_tb": 20, "data_growth": 0.15, "sql_reads": null, "sql_range_reads": null, "sql_writes": null, "staff_ratio": 2.0, "pg_support": null, "unmasked_share": null, "db": null, "hypervisor": null, "placement": null, "price_epoch": "2025-mid", "allow_extrapolation": false, "compare": true, "range": false, "npv": false, "years": 5, "discount_rate": 0.07, "tps_growth": 0.1, "yearly": false, "preset": null, "avg_tps": 10000, "prices": null}]  (cikis kodu 0, sha b0d24d70d9a5)
+======================================================================
+x86 FEASIBILITY MODELI (STATIK)
+======================================================================
+  Girdi: 50,000 TPS | is yuku=oltp_rw | uptime hedefi=99.999000% | fiyat donemi=2025-mid
+         latency hedefi: yok -> x86 kullanim tavani %70
+     is yuku profili: oltp_rw: 10 nokta + 4 aralik okuma + 4 yazma, x86 goreli agirlik=1.00, IOPS=5.80
+     kopru: 91.0 TPS / SPECint / cekirdek x 9.81 SPECint/cekirdek
+  -> SECILEN YIGIN: vSphere / VM / Oracle
+  -> SECILEN TOPOLOJI: X4: Iki site aktif-aktif [Adaptive continuity; Platinum (GoldenGate aktif-aktif)]
+     availability: 99.99911% (aralik 99.99073% - 99.99997%) | RPO 5 s, RTO 0.25 dk
+  -> VERITABANI DUGUMU: R760-sinifi 2x12c (24 cekirdek); site basina {'A': 5, 'B': 5}; RAC 5 dugum (N+1)
+     cekirdek basina 823 TPS; yuku tasiyan ham verim 79,027 TPS; kullanim %63.3 (tavan %70.0)
+     sabit gecikme (ag + I/O + replikasyon) 3.85 ms; p99 ~ 19.08 ms
+     uygulama katmani: 4.7 mesgul cekirdek -> site basina 2 x 2x8c
+     toplam 15 fiziksel sunucu, 320 cekirdek
+     AYLIK maliyet: $4,645,452  ($92.91/TPS)
+       yazilim/abonelik: $241,785  (Oracle $232,155)
+       donanim:  $2,953   bakim: $738   enerji: $635
+       personel: $4,328,768  (320.6 FTE, oran 2)
+       storage:  $3,136  (site A: 1 AFA (76 TB ham); site B: 1 AFA (61 TB ham))
+       yedekleme: $5,352  (cos_onprem, site basina 144 TB)
+       uretim disi: $62,084  (NONPROD_FACTOR_X86=0.5)
+     DR payi %2.7; uygulama katmani payi %0.1
+     fiyat modu: kaynakli fiyat seti
+  Yigin secim motoru (yigin basina en ucuz):
+     $  4,645,452  vSphere / VM / Oracle                      X4 2x12c k=5
+     $  4,650,386  OpenShift Virt / VM / Oracle               X4 2x12c k=5
+
+
+KARSILASTIRMA (50,000 TPS, ayni girdiler, fiyat donemi 2025-mid)
+  mainframe: $   4,116,822/ay  ($82.34/TPS)  M3 3931-759
+  x86:       $   4,645,452/ay  ($92.91/TPS)  vSphere / VM / Oracle X4 2x12c
+  oran (mainframe / x86): 0.89
+  personel haric: mainframe $2,125,589 | x86 $316,684 (oran 6.71)
+  personel orani 1.25: x86 $3,022,164/ay ($60.44/TPS)
+  personel orani 2: x86 $4,645,452/ay ($92.91/TPS)
+  konsolide edilmemis park senaryosu (tavan %17.5, ana aralikta degil): infeasible
+  uretim disi stres senaryosu (NONPROD_FACTOR_X86=2, aralikta degil): x86 $4,831,704/ay ($96.63/TPS)
+  basabas personel orani: 1.76  (x86 personeli, ayni is yuku icin mainframe personelinin 1.76 katindan azsa x86 ucuz)
+
+----------------------------------------------------------------------
+OZET: iki tarafta en ucuz feasible yapilandirma (50,000 TPS)
+OZET | mainframe | M3 3931-759 (59 CP) | $4,116,822/ay | $82.34/TPS
+OZET | x86       | X4 vSphere / VM / Oracle, 10 x 2x12c DB dugumu | $4,645,452/ay | $92.91/TPS
+----------------------------------------------------------------------
+
+--- 100K, personel 2,25: --input case_13_mainframe_kazanir.json --kosu 4  [{"tps": 100000, "workload": "oltp_rw", "availability": 0.999, "rpo_seconds": null, "rto_minutes": null, "latency_ms": null, "latency_percentile": 99, "data_tb": 20, "data_growth": 0.15, "sql_reads": null, "sql_range_reads": null, "sql_writes": null, "staff_ratio": 2.25, "pg_support": null, "unmasked_share": null, "db": null, "hypervisor": null, "placement": null, "price_epoch": "2025-mid", "allow_extrapolation": false, "compare": true, "range": false, "npv": false, "years": 5, "discount_rate": 0.07, "tps_growth": 0.1, "yearly": false, "preset": null, "avg_tps": 10000, "prices": null}]  (cikis kodu 0, sha 3d7c824ce9df)
+======================================================================
+x86 FEASIBILITY MODELI (STATIK)
+======================================================================
+  Girdi: 100,000 TPS | is yuku=oltp_rw | uptime hedefi=99.900000% | fiyat donemi=2025-mid
+         latency hedefi: yok -> x86 kullanim tavani %70
+     is yuku profili: oltp_rw: 10 nokta + 4 aralik okuma + 4 yazma, x86 goreli agirlik=1.00, IOPS=5.80
+     kopru: 91.0 TPS / SPECint / cekirdek x 9.81 SPECint/cekirdek
+  -> SECILEN YIGIN: vSphere / VM / Oracle
+  -> SECILEN TOPOLOJI: X1: Tek site HA kumesi [Reliable base; Silver (RAC + AC)]
+     availability: 99.97992% (aralik 99.90107% - 99.99810%) | RPO 86400 s, RTO 4320 dk
+  -> VERITABANI DUGUMU: R760-sinifi 2x16c (32 cekirdek); site basina {'A': 7}; RAC 7 dugum (N+1)
+     cekirdek basina 793 TPS; yuku tasiyan ham verim 152,189 TPS; kullanim %65.7 (tavan %70.0)
+     sabit gecikme (ag + I/O + replikasyon) 3.85 ms; p99 ~ 20.79 ms
+     uygulama katmani: 9.8 mesgul cekirdek -> site basina 2 x 2x8c
+     toplam 9 fiziksel sunucu, 256 cekirdek
+     AYLIK maliyet: $6,618,624  ($66.19/TPS)
+       yazilim/abonelik: $184,726  (Oracle $178,948)
+       donanim:  $1,896   bakim: $474   enerji: $436
+       personel: $6,328,895  (468.8 FTE, oran 2.25)
+       storage:  $1,569  (site A: 1 AFA (76 TB ham))
+       yedekleme: $6,078  (cos_onprem, site basina 217 TB)
+       uretim disi: $94,550  (NONPROD_FACTOR_X86=0.5)
+     DR payi %0.0; uygulama katmani payi %0.0
+     fiyat modu: kaynakli fiyat seti
+  Yigin secim motoru (yigin basina en ucuz):
+     $  6,618,624  vSphere / VM / Oracle                      X1 2x16c k=7
+     $  6,622,224  OpenShift Virt / VM / Oracle               X1 2x16c k=7
+
+
+KARSILASTIRMA (100,000 TPS, ayni girdiler, fiyat donemi 2025-mid)
+  mainframe: $   6,159,252/ay  ($61.59/TPS)  M1 3931-7E1
+  x86:       $   6,618,624/ay  ($66.19/TPS)  vSphere / VM / Oracle X1 2x16c
+  oran (mainframe / x86): 0.93
+  personel haric: mainframe $3,346,410 | x86 $289,729 (oran 11.55)
+  personel orani 1.25: x86 $3,805,782/ay ($38.06/TPS)
+  personel orani 2: x86 $5,915,413/ay ($59.15/TPS)
+  konsolide edilmemis park senaryosu (tavan %17.5, ana aralikta degil): infeasible
+  uretim disi stres senaryosu (NONPROD_FACTOR_X86=2, aralikta degil): x86 $6,902,275/ay ($69.02/TPS)
+  basabas personel orani: 2.09  (x86 personeli, ayni is yuku icin mainframe personelinin 2.09 katindan azsa x86 ucuz)
+
+----------------------------------------------------------------------
+OZET: iki tarafta en ucuz feasible yapilandirma (100,000 TPS)
+OZET | mainframe | M1 3931-7E1 (141 CP) | $6,159,252/ay | $61.59/TPS
+OZET | x86       | X1 vSphere / VM / Oracle, 7 x 2x16c DB dugumu | $6,618,624/ay | $66.19/TPS
+----------------------------------------------------------------------
+
+--- yalniz mainframe: 10K, p99 7 ms: --input case_13_mainframe_kazanir.json --kosu 5  [{"tps": 10000, "workload": "oltp_rw", "availability": 0.999, "rpo_seconds": null, "rto_minutes": null, "latency_ms": 7, "latency_percentile": 99, "data_tb": 20, "data_growth": 0.15, "sql_reads": null, "sql_range_reads": null, "sql_writes": null, "staff_ratio": 1.0, "pg_support": null, "unmasked_share": null, "db": null, "hypervisor": null, "placement": null, "price_epoch": "2025-mid", "allow_extrapolation": false, "compare": true, "range": false, "npv": false, "years": 5, "discount_rate": 0.07, "tps_growth": 0.1, "yearly": false, "preset": null, "avg_tps": 10000, "prices": null}]  (cikis kodu 1, sha 66b6d6849400)
+======================================================================
+x86 FEASIBILITY MODELI (STATIK)
+======================================================================
+  -> SONUC: infeasible (hicbir yigin / topoloji kisitlari saglamiyor)
+
+
+KARSILASTIRMA (10,000 TPS, ayni girdiler, fiyat donemi 2025-mid)
+  mainframe: $1,314,535/ay ($131.45/TPS) M1 3931-725 | x86: infeasible
+  -> yalnizca mainframe bu kisitlari saglayabiliyor
+
+----------------------------------------------------------------------
+OZET: iki tarafta en ucuz feasible yapilandirma (10,000 TPS)
+OZET | mainframe | M1 3931-725 (25 CP) | $1,314,535/ay | $131.45/TPS
+OZET | x86       | kurulamaz | - | girdiler bu tarafta saglanamiyor
+----------------------------------------------------------------------
+
+--- yalniz mainframe: 50K, %99,99, p99 10 ms: --input case_13_mainframe_kazanir.json --kosu 6  [{"tps": 50000, "workload": "oltp_rw", "availability": 0.9999, "rpo_seconds": null, "rto_minutes": null, "latency_ms": 10, "latency_percentile": 99, "data_tb": 20, "data_growth": 0.15, "sql_reads": null, "sql_range_reads": null, "sql_writes": null, "staff_ratio": 1.0, "pg_support": null, "unmasked_share": null, "db": null, "hypervisor": null, "placement": null, "price_epoch": "2025-mid", "allow_extrapolation": false, "compare": true, "range": false, "npv": false, "years": 5, "discount_rate": 0.07, "tps_growth": 0.1, "yearly": false, "preset": null, "avg_tps": 10000, "prices": null}]  (cikis kodu 1, sha 0ea53b9bb08c)
+======================================================================
+x86 FEASIBILITY MODELI (STATIK)
+======================================================================
+  -> SONUC: infeasible (hicbir yigin / topoloji kisitlari saglamiyor)
+
+
+KARSILASTIRMA (50,000 TPS, ayni girdiler, fiyat donemi 2025-mid)
+  mainframe: $4,969,304/ay ($99.39/TPS) M2 3931-7J0 | x86: infeasible
+  -> yalnizca mainframe bu kisitlari saglayabiliyor
+
+----------------------------------------------------------------------
+OZET: iki tarafta en ucuz feasible yapilandirma (50,000 TPS)
+OZET | mainframe | M2 3931-7J0 (190 CP) | $4,969,304/ay | $99.39/TPS
+OZET | x86       | kurulamaz | - | girdiler bu tarafta saglanamiyor
+----------------------------------------------------------------------
+
+--- yalniz mainframe: 50K, %99,9995: --input case_13_mainframe_kazanir.json --kosu 7  [{"tps": 50000, "workload": "oltp_rw", "availability": 0.999995, "rpo_seconds": null, "rto_minutes": null, "latency_ms": null, "latency_percentile": 99, "data_tb": 20, "data_growth": 0.15, "sql_reads": null, "sql_range_reads": null, "sql_writes": null, "staff_ratio": 1.0, "pg_support": null, "unmasked_share": null, "db": null, "hypervisor": null, "placement": null, "price_epoch": "2025-mid", "allow_extrapolation": false, "compare": true, "range": false, "npv": false, "years": 5, "discount_rate": 0.07, "tps_growth": 0.1, "yearly": false, "preset": null, "avg_tps": 10000, "prices": null}]  (cikis kodu 1, sha 81a6a228b834)
+======================================================================
+x86 FEASIBILITY MODELI (STATIK)
+======================================================================
+  -> SONUC: infeasible (hicbir yigin / topoloji kisitlari saglamiyor)
+
+
+KARSILASTIRMA (50,000 TPS, ayni girdiler, fiyat donemi 2025-mid)
+  mainframe: $4,116,822/ay ($82.34/TPS) M3 3931-759 | x86: infeasible
+  -> yalnizca mainframe bu kisitlari saglayabiliyor
+
+----------------------------------------------------------------------
+OZET: iki tarafta en ucuz feasible yapilandirma (50,000 TPS)
+OZET | mainframe | M3 3931-759 (59 CP) | $4,116,822/ay | $82.34/TPS
+OZET | x86       | kurulamaz | - | girdiler bu tarafta saglanamiyor
+----------------------------------------------------------------------
+
+==============================================================================
+CASE 13 OZETI: iki tarafta en ucuz feasible yapilandirma ve aylik maliyet
+==============================================================================
+  kart onayi 10K, %99,99, p99 10 ms, personel 1,5
+    mainframe: M2 3931-714 (14 CP)                                          $1,338,335/ay  $133.83/TPS
+    x86:       X4 vSphere / VM / Oracle, 16 x 2x8c DB dugumu                $1,394,284/ay  $139.43/TPS
+  10K, %99,995, p99 10 ms, personel 1,75
+    mainframe: M3 3931-714 (14 CP)                                          $1,457,024/ay  $145.70/TPS
+    x86:       X4 vSphere / VM / Oracle, 16 x 2x8c DB dugumu                $1,569,671/ay  $156.97/TPS
+  50K, %99,999, personel 2,0
+    mainframe: M3 3931-759 (59 CP)                                          $4,116,822/ay  $82.34/TPS
+    x86:       X4 vSphere / VM / Oracle, 10 x 2x12c DB dugumu               $4,645,452/ay  $92.91/TPS
+  100K, personel 2,25
+    mainframe: M1 3931-7E1 (141 CP)                                         $6,159,252/ay  $61.59/TPS
+    x86:       X1 vSphere / VM / Oracle, 7 x 2x16c DB dugumu                $6,618,624/ay  $66.19/TPS
+  yalniz mainframe: 10K, p99 7 ms
+    mainframe: M1 3931-725 (25 CP)                                          $1,314,535/ay  $131.45/TPS
+    x86:       kurulamaz (girdiler bu tarafta saglanamiyor)
+  yalniz mainframe: 50K, %99,99, p99 10 ms
+    mainframe: M2 3931-7J0 (190 CP)                                         $4,969,304/ay  $99.39/TPS
+    x86:       kurulamaz (girdiler bu tarafta saglanamiyor)
+  yalniz mainframe: 50K, %99,9995
+    mainframe: M3 3931-759 (59 CP)                                          $4,116,822/ay  $82.34/TPS
+    x86:       kurulamaz (girdiler bu tarafta saglanamiyor)
+
+==============================================================================
+CASE 14: Basabas: personel orani basabas degerinde iki taraf %0,3 icinde esit
+==============================================================================
+--- 10K referans, personel 2,07: --input case_14_basabas.json --kosu 1  [{"tps": 10000, "workload": "oltp_rw", "availability": 0.999, "rpo_seconds": null, "rto_minutes": null, "latency_ms": null, "latency_percentile": 99, "data_tb": 20, "data_growth": 0.15, "sql_reads": null, "sql_range_reads": null, "sql_writes": null, "staff_ratio": 2.07, "pg_support": null, "unmasked_share": null, "db": null, "hypervisor": null, "placement": null, "price_epoch": "2025-mid", "allow_extrapolation": false, "compare": true, "range": false, "npv": false, "years": 5, "discount_rate": 0.07, "tps_growth": 0.1, "yearly": false, "preset": null, "avg_tps": 10000, "prices": null}]  (cikis kodu 0, sha e2d6b034de21)
+======================================================================
+x86 FEASIBILITY MODELI (STATIK)
+======================================================================
+  Girdi: 10,000 TPS | is yuku=oltp_rw | uptime hedefi=99.900000% | fiyat donemi=2025-mid
+         latency hedefi: yok -> x86 kullanim tavani %70
+     is yuku profili: oltp_rw: 10 nokta + 4 aralik okuma + 4 yazma, x86 goreli agirlik=1.00, IOPS=5.80
+     kopru: 91.0 TPS / SPECint / cekirdek x 9.81 SPECint/cekirdek
+  -> SECILEN YIGIN: vSphere / VM / PostgreSQL+Patroni
+  -> SECILEN TOPOLOJI: X1: Tek site HA kumesi [Reliable base; Patroni: 3 dugum, 1 senkron replika]
+     availability: 99.98230% (aralik 99.91549% - 99.99794%) | RPO 86400 s, RTO 4320 dk
+  -> VERITABANI DUGUMU: R760-sinifi 2x8c (16 cekirdek); site basina {'A': 3}; tek yazici (birincil)
+     cekirdek basina 927 TPS; yuku tasiyan ham verim 14,828 TPS; kullanim %67.4 (tavan %70.0)
+     sabit gecikme (ag + I/O + replikasyon) 3.66 ms; p99 ~ 18.93 ms
+     uygulama katmani: 0.9 mesgul cekirdek -> site basina 2 x 2x8c
+     toplam 5 fiziksel sunucu, 80 cekirdek
+     AYLIK maliyet: $1,176,977  ($117.70/TPS)
+       yazilim/abonelik: $5,210  (PostgreSQL destegi $500/cekirdek/yil)
+       donanim:  $932   bakim: $233   enerji: $189
+       personel: $1,161,758  (86.1 FTE, oran 2.07)
+       storage:  $304  (site A: 3 dugum x 11 x 3.84 TB NVMe)
+       yedekleme: $4,917  (cos_onprem, site basina 101 TB)
+       uretim disi: $3,434  (NONPROD_FACTOR_X86=0.5)
+     DR payi %0.0; uygulama katmani payi %0.2
+     fiyat modu: kaynakli fiyat seti
+  Yigin secim motoru (yigin basina en ucuz):
+     $  1,176,977  vSphere / VM / PostgreSQL+Patroni          X1 2x8c
+     $  1,176,977  vSphere / K8s / PostgreSQL+Patroni         X1 2x8c
+     $  1,180,595  OpenShift Virt / VM / PostgreSQL+Patroni   X1 2x12c
+     $  1,180,595  OpenShift Virt / K8s / PostgreSQL+Patroni  X1 2x12c
+     $  1,190,162  vSphere / OpenShift / PostgreSQL+Patroni   X1 2x8c
+     $  1,198,280  OpenShift Virt / OpenShift / PostgreSQL+Patroni X1 2x12c
+     $  1,212,706  vSphere / VM / Oracle                      X1 2x8c k=2
+     $  1,233,558  OpenShift Virt / VM / Oracle               X1 2x12c k=2
+
+
+KARSILASTIRMA (10,000 TPS, ayni girdiler, fiyat donemi 2025-mid)
+  mainframe: $   1,179,197/ay  ($117.92/TPS)  M1 3931-524
+  x86:       $   1,176,977/ay  ($117.70/TPS)  vSphere / VM / PostgreSQL+Patroni X1 2x8c
+  oran (mainframe / x86): 1.00
+  personel haric: mainframe $617,961 | x86 $15,219 (oran 40.61)
+  personel orani 1.25: x86 $716,763/ay ($71.68/TPS)
+  personel orani 2: x86 $1,137,690/ay ($113.77/TPS)
+  konsolide edilmemis park senaryosu (tavan %17.5, ana aralikta degil): x86 $1,292,295/ay ($129.23/TPS), personel haric $130,536; vSphere / VM / Oracle X1 2x12c k=4
+  uretim disi stres senaryosu (NONPROD_FACTOR_X86=2, aralikta degil): x86 $1,187,279/ay ($118.73/TPS)
+  basabas personel orani: 2.07  (x86 personeli, ayni is yuku icin mainframe personelinin 2.07 katindan azsa x86 ucuz)
+
+----------------------------------------------------------------------
+OZET: iki tarafta en ucuz feasible yapilandirma (10,000 TPS)
+OZET | mainframe | M1 3931-524 (24 CP) | $1,179,197/ay | $117.92/TPS
+OZET | x86       | X1 vSphere / VM / PostgreSQL+Patroni, 3 x 2x8c DB dugumu | $1,176,977/ay | $117.70/TPS
+----------------------------------------------------------------------
+
+--- 1K, personel 2,54: --input case_14_basabas.json --kosu 2  [{"tps": 1000, "workload": "oltp_rw", "availability": 0.999, "rpo_seconds": null, "rto_minutes": null, "latency_ms": null, "latency_percentile": 99, "data_tb": 20, "data_growth": 0.15, "sql_reads": null, "sql_range_reads": null, "sql_writes": null, "staff_ratio": 2.54, "pg_support": null, "unmasked_share": null, "db": null, "hypervisor": null, "placement": null, "price_epoch": "2025-mid", "allow_extrapolation": false, "compare": true, "range": false, "npv": false, "years": 5, "discount_rate": 0.07, "tps_growth": 0.1, "yearly": false, "preset": null, "avg_tps": 10000, "prices": null}]  (cikis kodu 0, sha 852d1ad97fa5)
+======================================================================
+x86 FEASIBILITY MODELI (STATIK)
+======================================================================
+  Girdi: 1,000 TPS | is yuku=oltp_rw | uptime hedefi=99.900000% | fiyat donemi=2025-mid
+         latency hedefi: yok -> x86 kullanim tavani %70
+     is yuku profili: oltp_rw: 10 nokta + 4 aralik okuma + 4 yazma, x86 goreli agirlik=1.00, IOPS=5.80
+     kopru: 91.0 TPS / SPECint / cekirdek x 9.81 SPECint/cekirdek
+  -> SECILEN YIGIN: vSphere / VM / PostgreSQL+Patroni
+  -> SECILEN TOPOLOJI: X1: Tek site HA kumesi [Reliable base; Patroni: 3 dugum, 1 senkron replika]
+     availability: 99.98230% (aralik 99.91549% - 99.99794%) | RPO 86400 s, RTO 4320 dk
+  -> VERITABANI DUGUMU: R760-sinifi 2x8c (16 cekirdek); site basina {'A': 3}; tek yazici (birincil)
+     cekirdek basina 927 TPS; yuku tasiyan ham verim 14,828 TPS; kullanim %6.7 (tavan %70.0)
+     sabit gecikme (ag + I/O + replikasyon) 3.66 ms; p99 ~ 8.99 ms
+     uygulama katmani: 0.1 mesgul cekirdek -> site basina 2 x 2x8c
+     toplam 5 fiziksel sunucu, 80 cekirdek
+     AYLIK maliyet: $299,390  ($299.39/TPS)
+       yazilim/abonelik: $5,210  (PostgreSQL destegi $500/cekirdek/yil)
+       donanim:  $932   bakim: $233   enerji: $189
+       personel: $284,432  (21.1 FTE, oran 2.54)
+       storage:  $304  (site A: 3 dugum x 11 x 3.84 TB NVMe)
+       yedekleme: $4,655  (cos_onprem, site basina 75 TB)
+       uretim disi: $3,434  (NONPROD_FACTOR_X86=0.5)
+     DR payi %0.0; uygulama katmani payi %0.6
+     fiyat modu: kaynakli fiyat seti
+  Yigin secim motoru (yigin basina en ucuz):
+     $    299,390  vSphere / VM / PostgreSQL+Patroni          X1 2x8c
+     $    299,390  vSphere / K8s / PostgreSQL+Patroni         X1 2x8c
+     $    301,390  OpenShift Virt / VM / PostgreSQL+Patroni   X1 2x8c
+     $    301,390  OpenShift Virt / K8s / PostgreSQL+Patroni  X1 2x8c
+     $    312,575  vSphere / OpenShift / PostgreSQL+Patroni   X1 2x8c
+     $    314,575  OpenShift Virt / OpenShift / PostgreSQL+Patroni X1 2x8c
+     $    335,250  vSphere / VM / Oracle                      X1 2x8c k=2
+     $    336,850  OpenShift Virt / VM / Oracle               X1 2x8c k=2
+
+
+KARSILASTIRMA (1,000 TPS, ayni girdiler, fiyat donemi 2025-mid)
+  mainframe: $     299,849/ay  ($299.85/TPS)  M1 3931-407
+  x86:       $     299,390/ay  ($299.39/TPS)  vSphere / VM / PostgreSQL+Patroni X1 2x8c
+  oran (mainframe / x86): 1.00
+  personel haric: mainframe $187,867 | x86 $14,957 (oran 12.56)
+  personel orani 1.25: x86 $154,934/ay ($154.93/TPS)
+  personel orani 2: x86 $238,920/ay ($238.92/TPS)
+  konsolide edilmemis park senaryosu (tavan %17.5, ana aralikta degil): x86 $299,390/ay ($299.39/TPS), personel haric $14,957; vSphere / VM / PostgreSQL+Patroni X1 2x8c
+  uretim disi stres senaryosu (NONPROD_FACTOR_X86=2, aralikta degil): x86 $309,692/ay ($309.69/TPS)
+  basabas personel orani: 2.54  (x86 personeli, ayni is yuku icin mainframe personelinin 2.54 katindan azsa x86 ucuz)
+
+----------------------------------------------------------------------
+OZET: iki tarafta en ucuz feasible yapilandirma (1,000 TPS)
+OZET | mainframe | M1 3931-407 (7 CP) | $299,849/ay | $299.85/TPS
+OZET | x86       | X1 vSphere / VM / PostgreSQL+Patroni, 3 x 2x8c DB dugumu | $299,390/ay | $299.39/TPS
+----------------------------------------------------------------------
+
+--- 100K, personel 2,09: --input case_14_basabas.json --kosu 3  [{"tps": 100000, "workload": "oltp_rw", "availability": 0.999, "rpo_seconds": null, "rto_minutes": null, "latency_ms": null, "latency_percentile": 99, "data_tb": 20, "data_growth": 0.15, "sql_reads": null, "sql_range_reads": null, "sql_writes": null, "staff_ratio": 2.09, "pg_support": null, "unmasked_share": null, "db": null, "hypervisor": null, "placement": null, "price_epoch": "2025-mid", "allow_extrapolation": false, "compare": true, "range": false, "npv": false, "years": 5, "discount_rate": 0.07, "tps_growth": 0.1, "yearly": false, "preset": null, "avg_tps": 10000, "prices": null}]  (cikis kodu 0, sha 10a7a1fbe6e2)
+======================================================================
+x86 FEASIBILITY MODELI (STATIK)
+======================================================================
+  Girdi: 100,000 TPS | is yuku=oltp_rw | uptime hedefi=99.900000% | fiyat donemi=2025-mid
+         latency hedefi: yok -> x86 kullanim tavani %70
+     is yuku profili: oltp_rw: 10 nokta + 4 aralik okuma + 4 yazma, x86 goreli agirlik=1.00, IOPS=5.80
+     kopru: 91.0 TPS / SPECint / cekirdek x 9.81 SPECint/cekirdek
+  -> SECILEN YIGIN: vSphere / VM / Oracle
+  -> SECILEN TOPOLOJI: X1: Tek site HA kumesi [Reliable base; Silver (RAC + AC)]
+     availability: 99.97992% (aralik 99.90107% - 99.99810%) | RPO 86400 s, RTO 4320 dk
+  -> VERITABANI DUGUMU: R760-sinifi 2x16c (32 cekirdek); site basina {'A': 7}; RAC 7 dugum (N+1)
+     cekirdek basina 793 TPS; yuku tasiyan ham verim 152,189 TPS; kullanim %65.7 (tavan %70.0)
+     sabit gecikme (ag + I/O + replikasyon) 3.85 ms; p99 ~ 20.79 ms
+     uygulama katmani: 9.8 mesgul cekirdek -> site basina 2 x 2x8c
+     toplam 9 fiziksel sunucu, 256 cekirdek
+     AYLIK maliyet: $6,168,569  ($61.69/TPS)
+       yazilim/abonelik: $184,726  (Oracle $178,948)
+       donanim:  $1,896   bakim: $474   enerji: $436
+       personel: $5,878,840  (435.5 FTE, oran 2.09)
+       storage:  $1,569  (site A: 1 AFA (76 TB ham))
+       yedekleme: $6,078  (cos_onprem, site basina 217 TB)
+       uretim disi: $94,550  (NONPROD_FACTOR_X86=0.5)
+     DR payi %0.0; uygulama katmani payi %0.0
+     fiyat modu: kaynakli fiyat seti
+  Yigin secim motoru (yigin basina en ucuz):
+     $  6,168,569  vSphere / VM / Oracle                      X1 2x16c k=7
+     $  6,172,169  OpenShift Virt / VM / Oracle               X1 2x16c k=7
+
+
+KARSILASTIRMA (100,000 TPS, ayni girdiler, fiyat donemi 2025-mid)
+  mainframe: $   6,159,252/ay  ($61.59/TPS)  M1 3931-7E1
+  x86:       $   6,168,569/ay  ($61.69/TPS)  vSphere / VM / Oracle X1 2x16c
+  oran (mainframe / x86): 1.00
+  personel haric: mainframe $3,346,410 | x86 $289,729 (oran 11.55)
+  personel orani 1.25: x86 $3,805,782/ay ($38.06/TPS)
+  personel orani 2: x86 $5,915,413/ay ($59.15/TPS)
+  konsolide edilmemis park senaryosu (tavan %17.5, ana aralikta degil): infeasible
+  uretim disi stres senaryosu (NONPROD_FACTOR_X86=2, aralikta degil): x86 $6,452,221/ay ($64.52/TPS)
+  basabas personel orani: 2.09  (x86 personeli, ayni is yuku icin mainframe personelinin 2.09 katindan azsa x86 ucuz)
+
+----------------------------------------------------------------------
+OZET: iki tarafta en ucuz feasible yapilandirma (100,000 TPS)
+OZET | mainframe | M1 3931-7E1 (141 CP) | $6,159,252/ay | $61.59/TPS
+OZET | x86       | X1 vSphere / VM / Oracle, 7 x 2x16c DB dugumu | $6,168,569/ay | $61.69/TPS
+----------------------------------------------------------------------
+
+--- 10K, %99,99, p99 10 ms, personel 1,42: --input case_14_basabas.json --kosu 4  [{"tps": 10000, "workload": "oltp_rw", "availability": 0.9999, "rpo_seconds": null, "rto_minutes": null, "latency_ms": 10, "latency_percentile": 99, "data_tb": 20, "data_growth": 0.15, "sql_reads": null, "sql_range_reads": null, "sql_writes": null, "staff_ratio": 1.42, "pg_support": null, "unmasked_share": null, "db": null, "hypervisor": null, "placement": null, "price_epoch": "2025-mid", "allow_extrapolation": false, "compare": true, "range": false, "npv": false, "years": 5, "discount_rate": 0.07, "tps_growth": 0.1, "yearly": false, "preset": null, "avg_tps": 10000, "prices": null}]  (cikis kodu 0, sha 41252d767f1c)
+======================================================================
+x86 FEASIBILITY MODELI (STATIK)
+======================================================================
+  Girdi: 10,000 TPS | is yuku=oltp_rw | uptime hedefi=99.990000% | fiyat donemi=2025-mid
+         latency hedefi: p99 <= 10 ms
+     is yuku profili: oltp_rw: 10 nokta + 4 aralik okuma + 4 yazma, x86 goreli agirlik=1.00, IOPS=5.80
+     kopru: 91.0 TPS / SPECint / cekirdek x 9.81 SPECint/cekirdek
+  -> SECILEN YIGIN: vSphere / VM / Oracle
+  -> SECILEN TOPOLOJI: X4: Iki site aktif-aktif [Adaptive continuity; Platinum (GoldenGate aktif-aktif)]
+     availability: 99.99881% (aralik 99.98667% - 99.99996%) | RPO 5 s, RTO 0.25 dk
+  -> VERITABANI DUGUMU: R760-sinifi 2x8c (16 cekirdek); site basina {'A': 8, 'B': 8}; RAC 8 dugum (N+1)
+     cekirdek basina 847 TPS; yuku tasiyan ham verim 94,902 TPS; kullanim %10.5 (tavan %11.6)
+     sabit gecikme (ag + I/O + replikasyon) 3.85 ms; p99 ~ 9.93 ms (hedef 10 ms)
+     uygulama katmani: 0.9 mesgul cekirdek -> site basina 2 x 2x8c
+     toplam 21 fiziksel sunucu, 336 cekirdek
+     AYLIK maliyet: $1,338,161  ($133.82/TPS)
+       yazilim/abonelik: $261,114  (Oracle $247,632)
+       donanim:  $3,916   bakim: $979   enerji: $793
+       personel: $996,194  (73.8 FTE, oran 1.42)
+       storage:  $3,136  (site A: 1 AFA (76 TB ham); site B: 1 AFA (61 TB ham))
+       yedekleme: $4,772  (cos_onprem, site basina 86 TB)
+       uretim disi: $67,257  (NONPROD_FACTOR_X86=0.5)
+     DR payi %10.1; uygulama katmani payi %0.3
+     fiyat modu: kaynakli fiyat seti
+  Yigin secim motoru (yigin basina en ucuz):
+     $  1,338,161  vSphere / VM / Oracle                      X4 2x8c k=8
+
+
+KARSILASTIRMA (10,000 TPS, ayni girdiler, fiyat donemi 2025-mid)
+  mainframe: $   1,338,335/ay  ($133.83/TPS)  M2 3931-714
+  x86:       $   1,338,161/ay  ($133.82/TPS)  vSphere / VM / Oracle X4 2x8c
+  oran (mainframe / x86): 1.00
+  personel haric: mainframe $749,037 | x86 $341,967 (oran 2.19)
+  personel orani 1.25: x86 $1,218,898/ay ($121.89/TPS)
+  personel orani 2: x86 $1,745,057/ay ($174.51/TPS)
+  konsolide edilmemis park senaryosu (tavan %17.5, ana aralikta degil): x86 $1,338,161/ay ($133.82/TPS), personel haric $341,967; vSphere / VM / Oracle X4 2x8c k=8
+  uretim disi stres senaryosu (NONPROD_FACTOR_X86=2, aralikta degil): x86 $1,539,931/ay ($153.99/TPS)
+  basabas personel orani: 1.42  (x86 personeli, ayni is yuku icin mainframe personelinin 1.42 katindan azsa x86 ucuz)
+
+----------------------------------------------------------------------
+OZET: iki tarafta en ucuz feasible yapilandirma (10,000 TPS)
+OZET | mainframe | M2 3931-714 (14 CP) | $1,338,335/ay | $133.83/TPS
+OZET | x86       | X4 vSphere / VM / Oracle, 16 x 2x8c DB dugumu | $1,338,161/ay | $133.82/TPS
+----------------------------------------------------------------------
+
+--- 50K, %99,999, personel 1,76: --input case_14_basabas.json --kosu 5  [{"tps": 50000, "workload": "oltp_rw", "availability": 0.99999, "rpo_seconds": null, "rto_minutes": null, "latency_ms": null, "latency_percentile": 99, "data_tb": 20, "data_growth": 0.15, "sql_reads": null, "sql_range_reads": null, "sql_writes": null, "staff_ratio": 1.76, "pg_support": null, "unmasked_share": null, "db": null, "hypervisor": null, "placement": null, "price_epoch": "2025-mid", "allow_extrapolation": false, "compare": true, "range": false, "npv": false, "years": 5, "discount_rate": 0.07, "tps_growth": 0.1, "yearly": false, "preset": null, "avg_tps": 10000, "prices": null}]  (cikis kodu 0, sha e976caa25fcd)
+======================================================================
+x86 FEASIBILITY MODELI (STATIK)
+======================================================================
+  Girdi: 50,000 TPS | is yuku=oltp_rw | uptime hedefi=99.999000% | fiyat donemi=2025-mid
+         latency hedefi: yok -> x86 kullanim tavani %70
+     is yuku profili: oltp_rw: 10 nokta + 4 aralik okuma + 4 yazma, x86 goreli agirlik=1.00, IOPS=5.80
+     kopru: 91.0 TPS / SPECint / cekirdek x 9.81 SPECint/cekirdek
+  -> SECILEN YIGIN: vSphere / VM / Oracle
+  -> SECILEN TOPOLOJI: X4: Iki site aktif-aktif [Adaptive continuity; Platinum (GoldenGate aktif-aktif)]
+     availability: 99.99911% (aralik 99.99073% - 99.99997%) | RPO 5 s, RTO 0.25 dk
+  -> VERITABANI DUGUMU: R760-sinifi 2x12c (24 cekirdek); site basina {'A': 5, 'B': 5}; RAC 5 dugum (N+1)
+     cekirdek basina 823 TPS; yuku tasiyan ham verim 79,027 TPS; kullanim %63.3 (tavan %70.0)
+     sabit gecikme (ag + I/O + replikasyon) 3.85 ms; p99 ~ 19.08 ms
+     uygulama katmani: 4.7 mesgul cekirdek -> site basina 2 x 2x8c
+     toplam 15 fiziksel sunucu, 320 cekirdek
+     AYLIK maliyet: $4,126,000  ($82.52/TPS)
+       yazilim/abonelik: $241,785  (Oracle $232,155)
+       donanim:  $2,953   bakim: $738   enerji: $635
+       personel: $3,809,316  (282.2 FTE, oran 1.76)
+       storage:  $3,136  (site A: 1 AFA (76 TB ham); site B: 1 AFA (61 TB ham))
+       yedekleme: $5,352  (cos_onprem, site basina 144 TB)
+       uretim disi: $62,084  (NONPROD_FACTOR_X86=0.5)
+     DR payi %3.0; uygulama katmani payi %0.1
+     fiyat modu: kaynakli fiyat seti
+  Yigin secim motoru (yigin basina en ucuz):
+     $  4,126,000  vSphere / VM / Oracle                      X4 2x12c k=5
+     $  4,130,934  OpenShift Virt / VM / Oracle               X4 2x12c k=5
+
+
+KARSILASTIRMA (50,000 TPS, ayni girdiler, fiyat donemi 2025-mid)
+  mainframe: $   4,116,822/ay  ($82.34/TPS)  M3 3931-759
+  x86:       $   4,126,000/ay  ($82.52/TPS)  vSphere / VM / Oracle X4 2x12c
+  oran (mainframe / x86): 1.00
+  personel haric: mainframe $2,125,589 | x86 $316,684 (oran 6.71)
+  personel orani 1.25: x86 $3,022,164/ay ($60.44/TPS)
+  personel orani 2: x86 $4,645,452/ay ($92.91/TPS)
+  konsolide edilmemis park senaryosu (tavan %17.5, ana aralikta degil): infeasible
+  uretim disi stres senaryosu (NONPROD_FACTOR_X86=2, aralikta degil): x86 $4,312,252/ay ($86.25/TPS)
+  basabas personel orani: 1.76  (x86 personeli, ayni is yuku icin mainframe personelinin 1.76 katindan azsa x86 ucuz)
+
+----------------------------------------------------------------------
+OZET: iki tarafta en ucuz feasible yapilandirma (50,000 TPS)
+OZET | mainframe | M3 3931-759 (59 CP) | $4,116,822/ay | $82.34/TPS
+OZET | x86       | X4 vSphere / VM / Oracle, 10 x 2x12c DB dugumu | $4,126,000/ay | $82.52/TPS
+----------------------------------------------------------------------
+
+==============================================================================
+CASE 14 OZETI: iki tarafta en ucuz feasible yapilandirma ve aylik maliyet
+==============================================================================
+  10K referans, personel 2,07
+    mainframe: M1 3931-524 (24 CP)                                          $1,179,197/ay  $117.92/TPS
+    x86:       X1 vSphere / VM / PostgreSQL+Patroni, 3 x 2x8c DB dugumu     $1,176,977/ay  $117.70/TPS
+  1K, personel 2,54
+    mainframe: M1 3931-407 (7 CP)                                             $299,849/ay  $299.85/TPS
+    x86:       X1 vSphere / VM / PostgreSQL+Patroni, 3 x 2x8c DB dugumu       $299,390/ay  $299.39/TPS
+  100K, personel 2,09
+    mainframe: M1 3931-7E1 (141 CP)                                         $6,159,252/ay  $61.59/TPS
+    x86:       X1 vSphere / VM / Oracle, 7 x 2x16c DB dugumu                $6,168,569/ay  $61.69/TPS
+  10K, %99,99, p99 10 ms, personel 1,42
+    mainframe: M2 3931-714 (14 CP)                                          $1,338,335/ay  $133.83/TPS
+    x86:       X4 vSphere / VM / Oracle, 16 x 2x8c DB dugumu                $1,338,161/ay  $133.82/TPS
+  50K, %99,999, personel 1,76
+    mainframe: M3 3931-759 (59 CP)                                          $4,116,822/ay  $82.34/TPS
+    x86:       X4 vSphere / VM / Oracle, 10 x 2x12c DB dugumu               $4,126,000/ay  $82.52/TPS
+
+==============================================================================
+Orijinal kodla karsilastirma: 62 kosu ayni, 0 farkli, 0 karsilastirilamadi.

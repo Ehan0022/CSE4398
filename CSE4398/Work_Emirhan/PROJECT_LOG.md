@@ -1042,3 +1042,22 @@ Plan Hafta 1–2: Mainframe TCO genişletme (CICS, Db2, DS8900F, GDPS lisansı a
 ### 4. Açık kalanlar
 - Yıllık mod ve NPV taramaları, KB-18 eşleştirilmiş senaryo bandı (Oturum 16'dan).
 - Kompakt demonun `calistir.py`'si PDF üretmiyor; case koşularının PDF'leri `rapor.py --tum-case` ile.
+
+## 2026-12-06 — Oturum 18: mainframe'in kazandığı ve başabaş case'leri (Case 13–14)
+
+### 1. Aksiyon
+- **Tarama:** personel nötr (1,0) ve mid'de, CLI girdileriyle 1.024 noktalık ızgara (TPS 1K / 10K / 50K / 100K × availability %99,9 – %99,999 × RPO serbest / 0 × latency yok / 20 / 10 ms × iş yükü 3 profil × DB serbest / Oracle × veri 20 / 500 TB). Mainframe hiçbir noktada maliyetle kazanmıyor; en düşük oran 1,28 (10K, %99,99, p99 10 ms; x86 16 düğümlü X4 Oracle'a zorlanıyor). 228 noktada yalnızca mainframe kurulabiliyor.
+- **Case 13 "mainframe kazanır"** (7 koşu): maliyet kazanımı personel oranı başabaşın üstündeyken: 10K %99,99 p99 10 ms personel 1,5 (oran 0,96); 10K %99,995 p99 10 ms 1,75 (0,93); 50K %99,999 2,0 (0,89); 100K 2,25 (0,93). Fizibilite kazanımı (ayrı etiketli): 10K p99 7 ms; 50K %99,99 p99 10 ms; 50K %99,9995.
+- **Case 14 "başabaş"** (5 koşu): personel oranı o girdinin başabaş değerinde; iki taraf %0,3 içinde eşit: 10K 2,07; 1K 2,54; 100K 2,09; 10K %99,99 p99 10 ms 1,42; 50K %99,999 1,76.
+- Ana demo (`demo_calistir.py`) ve kompakt demoya (`inputs/case_13_*.json`, `case_14_*.json`) eklendi; `DEMO_SENARYOLARI.md` (14 senaryo, iki yeni bölüm, özet tablo, akış), kapanış slaytı S0 (iki satır), READMEler güncellendi. Yeni 12 koşunun PDF raporları `data/out/raporlar/`.
+- İlk denemede Case 13'ün "10K %99,9995" koşusu Case 11 koşu 1 ile aynı çıktıyı verdi (demo doğrulaması yakaladı); 50K'ya alındı.
+
+### 2. Sebep
+- Emirhan'ın isteği (2026-12-06): "varsa sadece mainframe'in kazandığı daha çok case oluştur. ayrıca berabere kaldıkları inputlar falan varsa onlardan da case yarat." Öncesinde "neden mainframe hep daha pahalı" sorusu: cevap, farkın personel dışı kalemlerde olduğu ve mid'de maliyet kazanımının yalnızca personel oranıyla geldiği.
+
+### 3. Sonuç
+- Model koduna dokunulmadı. Demo 63 komutun hepsi farklı çıktı; kompakt 62 koşunun 62'si orijinalle aynı.
+- Bulgu: başabaş personel oranı girdiye göre 1,42 – 2,54; sıkı latency + yüksek availability eşiği en çok düşüren bileşim. Tezde tek crossover yerine bu eşik aralığı verilmeli.
+
+### 4. Açık kalanlar
+- Emirhan'ın onayını bekleyen model önerileri: K6 ölçümüyle kapasite köprüsü, ISV / araç yazılımı iki tarafa, x86 kullanım oranını aralık parametresi yapmak; %99,999 + RPO 0 için "en yakın feasible x86" satırı ve fizibilite / maliyet kazanımı ayrımı.

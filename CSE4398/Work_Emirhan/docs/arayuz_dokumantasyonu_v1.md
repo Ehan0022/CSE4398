@@ -99,7 +99,7 @@ Sınır: eşleştirilmiş senaryolar (KB-18; ortak parametreler iki tarafta ayn�
 ```
 python src/arayuz/rapor.py                                     # varsayılan merkez
 python src/arayuz/rapor.py --input sunum_demo/kompakt/inputs/case_04_availability.json --kosu 2
-python src/arayuz/rapor.py --tum-case                          # 12 case, 50 koşu → 50 PDF
+python src/arayuz/rapor.py --tum-case                          # 14 case, 62 koşu → 62 PDF
 python src/arayuz/rapor.py --seviye kademe --bantsiz --cikti x.pdf
 ```
 
