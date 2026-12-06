@@ -1,6 +1,7 @@
 {
   "case": 4,
   "baslik": "Availability / RPO / RTO: (%99,9 = Case 1) -> M2-X2 -> M3-X4 (%99,999) ve RPO 0 + RTO 30 dk",
+  "title_en": "Availability / RPO / RTO: (99.9% = Case 1) -> M2-X2 -> M3-X4 (99.999%) and RPO 0 + RTO 30 min",
   "aciklama": "Availability, RPO ve RTO değişir. Model topolojiyi (M1-M4 / X1-X4) olay tabanlı availability denklemiyle seçer; hiçbir topoloji karşılamazsa 'infeasible' raporlar.",
   "ozet_deseni": "SECILEN TOPOLOJI|SECILEN YIGIN|availability:|DR payi|GDPS:|donanim:|SONUC|mainframe:|x86: |oran \\(",
   "not": "Her kosuda modelin butun senaryo girdileri acikca yazilidir. 'referanstan_farkli', Case 1 referansindan (10K TPS, diger her sey varsayilan) farkli olan alanlardir. null = o girdi verilmedi (anlami girdi_sozlugu'nde). Fiyat ve maliyet parametreleri _fiyat_parametreleri.json'dadir.",
@@ -213,6 +214,7 @@
   "kosular": [
     {
       "etiket": "%99,99 + RPO 0 + RTO 120 dk",
+      "label_en": "99.99% + RPO 0 + RTO 120 min",
       "model": "x86",
       "referanstan_farkli": [
         "availability",
@@ -255,6 +257,7 @@
     },
     {
       "etiket": "%99,999",
+      "label_en": "99.999%",
       "model": "x86",
       "referanstan_farkli": [
         "availability",
@@ -295,6 +298,7 @@
     },
     {
       "etiket": "mainframe %99,999 + RPO 0 + RTO 30 dk",
+      "label_en": "mainframe 99.999% + RPO 0 + RTO 30 min",
       "model": "mainframe",
       "referanstan_farkli": [
         "availability",
@@ -331,6 +335,7 @@
     },
     {
       "etiket": "mainframe %99,999 dokum",
+      "label_en": "mainframe 99.999% breakdown",
       "model": "mainframe",
       "referanstan_farkli": [
         "availability"

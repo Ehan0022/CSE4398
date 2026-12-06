@@ -1,6 +1,7 @@
 {
   "case": 12,
   "baslik": "Maliyette kazanan bolge: 30K / 50K'da eslestirilmis senaryolar ve personel orani 2,5",
+  "title_en": "Cost-winning region: paired scenarios at 30K / 50K and staff ratio 2.5",
   "aciklama": "Maliyette kazanan bolge (Deg. #10): 30K / 50K TPS'te eslestirilmis senaryolarda mainframe_lehine satiri mainframe'i ucuz gosterir (x86 Oracle RAC'a zorlanir); personel orani 2,5'te 50K'da mainframe ucuz.",
   "ozet_deseni": "mainframe:|x86: |oran \\(|basabas|x86_lehine|^\\s+orta\\s|mainframe_lehine|ortak_(low|high)",
   "not": "Her kosuda modelin butun senaryo girdileri acikca yazilidir. 'referanstan_farkli', Case 1 referansindan (10K TPS, diger her sey varsayilan) farkli olan alanlardir. null = o girdi verilmedi (anlami girdi_sozlugu'nde). Fiyat ve maliyet parametreleri _fiyat_parametreleri.json'dadir.",
@@ -213,6 +214,7 @@
   "kosular": [
     {
       "etiket": "30K --range --compare",
+      "label_en": "30K --range --compare",
       "model": "x86",
       "referanstan_farkli": [
         "tps",
@@ -253,6 +255,7 @@
     },
     {
       "etiket": "50K --range --compare",
+      "label_en": "50K --range --compare",
       "model": "x86",
       "referanstan_farkli": [
         "tps",
@@ -293,6 +296,7 @@
     },
     {
       "etiket": "50K, personel orani 2,5",
+      "label_en": "50K, staff ratio 2.5",
       "model": "x86",
       "referanstan_farkli": [
         "tps",

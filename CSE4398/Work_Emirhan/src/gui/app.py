@@ -1,16 +1,16 @@
 """
-Duyarlilik arayuzu: sekmeli masaustu uygulamasi (Tkinter + matplotlib).
+Sensitivity GUI: a tabbed desktop application (Tkinter + matplotlib).
 
-Verilen girdi seti merkez noktadir. Her girdi icin ayri bir sekme vardir; o
-sekmedeki grafikte yalnizca o girdi degisir, digerleri merkezde sabit kalir.
-Grafikte iki taraf (mainframe duz cizgi, x86 kesikli cizgi) aylik maliyetiyle
-gosterilir. En ucuz feasible seviye degistigi noktadan sonra o tarafin rengi
-degisir; legend taraf + seviye adini yazar.
+The given input set is the center point. Every input has its own tab; in that
+tab's chart only that input changes, all others stay fixed at the center. The
+chart shows both sides (mainframe solid line, x86 dashed line) by monthly cost.
+From the point where the cheapest feasible level changes, that side's color
+changes; the legend names the side and the level.
 
-Calistirma (Work_Emirhan klasorunden):
-  python src/arayuz/uygulama.py
-  python src/arayuz/uygulama.py --input sunum_demo/kompakt/inputs/case_04_availability.json --kosu 2
-Gerekenler: Python 3.9+ (Tkinter Windows kurulumuyla gelir), matplotlib
+Usage (from the Work_Emirhan folder):
+  python src/gui/app.py
+  python src/gui/app.py --input sunum_demo/kompakt/inputs/case_04_availability.json --run 2
+Requirements: Python 3.9+ (Tkinter ships with the Windows installer), matplotlib
   (pip install matplotlib).
 """
 import argparse
@@ -30,41 +30,41 @@ from matplotlib.figure import Figure  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import motor  # noqa: E402
+import engine  # noqa: E402
 
-from cizim import (  # noqa: E402
+from plotting import (  # noqa: E402
     METRICS, MUTED, SIDE_NAME, SIDES, TEXT, draw_sweep, money, xpos)
 
-# Merkez nokta formu: (anahtar, etiket, secenekler | None)
+# Center point form: (key, label, options | None)
 FORM = [
-    ("tps", "TPS (tepe)", None),
-    ("workload", "İş yükü", list(motor.mf.WORKLOAD_PROFILES)),
+    ("tps", "TPS (peak)", None),
+    ("workload", "Workload", list(engine.mf.WORKLOAD_PROFILES)),
     ("availability", "Availability (0-1)", None),
     ("rpo_seconds", "RPO (s)", None),
-    ("rto_minutes", "RTO (dk)", None),
-    ("latency_ms", "Latency hedefi (ms)", None),
-    ("latency_percentile", "Latency persentili", ["50", "90", "95", "99"]),
-    ("data_tb", "Veri hacmi (TB)", None),
-    ("data_growth", "Veri büyümesi (oran/yıl)", None),
-    ("sql_reads", "Nokta okuma / işlem", None),
-    ("sql_range_reads", "Aralık okuma / işlem", None),
-    ("sql_writes", "Yazma / işlem", None),
-    ("staff_ratio", "x86 personel oranı", None),
-    ("pg_support", "PG desteği ($/çekirdek/yıl)", None),
-    ("unmasked_share", "Maskelenemeyen pay u", None),
-    ("price_epoch", "Emtia fiyat dönemi", [""] + list(motor.cm.PRICE_EPOCHS)),
-    ("backup_target", "Yedek hedefi", ["", "auto"] + list(motor.mf.BACKUP_TARGETS)),
-    ("db", "x86 veritabanı filtresi", [""] + list(motor.x.DATABASES)),
-    ("hypervisor", "x86 hipervizör filtresi", [""] + list(motor.x.HYPERVISORS)),
-    ("placement", "x86 yerleşim filtresi", [""] + list(motor.x.PLACEMENTS)),
+    ("rto_minutes", "RTO (min)", None),
+    ("latency_ms", "Latency target (ms)", None),
+    ("latency_percentile", "Latency percentile", ["50", "90", "95", "99"]),
+    ("data_tb", "Data volume (TB)", None),
+    ("data_growth", "Data growth (ratio/year)", None),
+    ("sql_reads", "Point reads / transaction", None),
+    ("sql_range_reads", "Range reads / transaction", None),
+    ("sql_writes", "Writes / transaction", None),
+    ("staff_ratio", "x86 staff ratio", None),
+    ("pg_support", "PG support ($/core/year)", None),
+    ("unmasked_share", "Unmasked share u", None),
+    ("price_epoch", "Commodity price epoch", [""] + list(engine.cm.PRICE_EPOCHS)),
+    ("backup_target", "Backup target", ["", "auto"] + list(engine.mf.BACKUP_TARGETS)),
+    ("db", "x86 database filter", [""] + list(engine.x.DATABASES)),
+    ("hypervisor", "x86 hypervisor filter", [""] + list(engine.x.HYPERVISORS)),
+    ("placement", "x86 placement filter", [""] + list(engine.x.PLACEMENTS)),
 ]
 INT_KEYS = {"latency_percentile"}
 STR_KEYS = {"workload", "price_epoch", "backup_target", "db", "hypervisor", "placement"}
 
 
 class Worker:
-    """Modeller global parametre degistirir (use_values); hesaplar tek is
-    parcaciginda sirayla kosar."""
+    """The models change global parameters (use_values); calculations run one
+    after another on a single worker thread."""
     def __init__(self, root):
         self.root = root
         self.q = queue.Queue()
@@ -80,7 +80,7 @@ class Worker:
             try:
                 res = fn(lambda i, n: self.results.put(("p", progress, (i, n))))
                 self.results.put(("ok", done, res))
-            except Exception as e:  # noqa: BLE001 (arayuze tasinir)
+            except Exception as e:  # noqa: BLE001 (shown in the GUI)
                 self.results.put(("err", done, e))
 
     def poll(self):
@@ -120,25 +120,25 @@ class SweepTab:
         self.canvas.mpl_connect("motion_notify_event", self._hover)
         self.tip = None
 
-        cols = ("deger", "mf", "mfc", "x86", "x86c", "oran", "kazanan")
-        heads = (param.title, "Mainframe seviyesi", "Mainframe $/ay", "x86 seviyesi",
-                 "x86 $/ay", "MF / x86", "Kazanan")
+        cols = ("value", "mf", "mfc", "x86", "x86c", "ratio", "winner")
+        heads = (param.title, "Mainframe level", "Mainframe $/month", "x86 level",
+                 "x86 $/month", "MF / x86", "Winner")
         widths = (100, 190, 90, 330, 90, 70, 100)
         self.tree = ttk.Treeview(bottom, columns=cols, show="headings", height=7)
         for c, h, w in zip(cols, heads, widths):
             self.tree.heading(c, text=h)
             self.tree.column(c, width=w, anchor=tk.W if c in ("mf", "x86") else tk.E)
-        self.tree.tag_configure("merkez", background="#fff4cc")
+        self.tree.tag_configure("center", background="#fff4cc")
         sb = ttk.Scrollbar(bottom, orient=tk.VERTICAL, command=self.tree.yview)
         self.tree.configure(yscrollcommand=sb.set)
         self.tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         sb.pack(side=tk.RIGHT, fill=tk.Y)
 
-        self.ax.text(0.5, 0.5, "Hesaplanıyor…", ha="center", va="center",
+        self.ax.text(0.5, 0.5, "Calculating…", ha="center", va="center",
                      transform=self.ax.transAxes, color=MUTED)
         self.ax.set_axis_off()
 
-    # ---- hesap ----------------------------------------------------------------
+    # ---- calculation -------------------------------------------------------------
     def ensure(self):
         key = (self.app.center_version, self.app.band.get())
         if self.key_done == key or self.pending:
@@ -149,28 +149,28 @@ class SweepTab:
         name = self.param.title
 
         def job(progress):
-            return motor.sweep(center, self.param.key, levels, progress)
+            return engine.sweep(center, self.param.key, levels, progress)
 
         def done(res, err):
             self.pending = False
             if err is not None:
-                self.app.status.set(f"{name}: hata: {err}")
+                self.app.status.set(f"{name}: error: {err}")
                 return
             self.data = res
             self.key_done = key
             self.draw()
-            self.app.status.set(f"{name}: {len(res['xs'])} nokta x {len(levels)} senaryo "
-                                f"hesaplandı.")
-            # Bu arada merkez/band degistiyse yeniden hesapla
+            self.app.status.set(f"{name}: {len(res['xs'])} points x {len(levels)} scenarios "
+                                f"calculated.")
+            # Recalculate if the center or band changed meanwhile
             if self.app.nb.select() == str(self.frame):
                 self.ensure()
 
         def progress(i, n):
-            self.app.status.set(f"{name}: hesaplanıyor {i}/{n}")
+            self.app.status.set(f"{name}: calculating {i}/{n}")
 
         self.app.worker.submit(job, done, progress)
 
-    # ---- cizim ------------------------------------------------------------------
+    # ---- drawing ---------------------------------------------------------------
     def _xpos(self):
         return xpos(self.data)
 
@@ -194,10 +194,10 @@ class SweepTab:
     def _fill_table(self):
         self.tree.delete(*self.tree.get_children())
         cx = self.data["center_x"]
-        for v, row in zip(self.data["xs"], motor.table_rows(self.data)):
+        for v, row in zip(self.data["xs"], engine.table_rows(self.data)):
             val, ml, mc, xl, xc, w = row
             ratio = f"{mc / xc:.2f}" if mc and xc else "-"
-            tag = ("merkez",) if v == cx else ()
+            tag = ("center",) if v == cx else ()
             self.tree.insert("", tk.END, values=(val, ml, money(mc), xl, money(xc), ratio, w),
                              tags=tag)
 
@@ -219,12 +219,12 @@ class SweepTab:
         for side in SIDES:
             e = r[side]
             y = self.series[side][i]
-            lines.append(f"{SIDE_NAME[side]}: " + ("kurulamaz" if e is None else
-                                                   f"{money(y)}  ({e['ozet']})"))
+            lines.append(f"{SIDE_NAME[side]}: " + ("infeasible" if e is None else
+                                                   f"{money(y)}  ({e['label']})"))
         self.tip.set_text("\n".join(lines))
         ys = [y for y in (self.series["mainframe"][i], self.series["x86"][i]) if y is not None]
         self.tip.xy = (xs[i], max(ys) if ys else 0)
-        # sag yarida kutuyu sola ac
+        # in the right half, open the box to the left
         frac = (self.ax.transData.transform((xs[i], 0))[0] - self.ax.bbox.x0) / self.ax.bbox.width
         self.tip.set_position((-12, 12) if frac > 0.5 else (12, 12))
         self.tip.set_ha("right" if frac > 0.5 else "left")
@@ -233,7 +233,7 @@ class SweepTab:
         self.vline.set_visible(True)
         self.canvas.draw_idle()
 
-    # ---- disa aktarma ------------------------------------------------------------
+    # ---- export ---------------------------------------------------------
     def save_png(self, path):
         self.fig.savefig(path, dpi=160, bbox_inches="tight")
 
@@ -244,8 +244,8 @@ class SweepTab:
             w = csv.writer(f)
             head = [self.param.key]
             for lv in levels:
-                head += [f"mainframe_{lv}_seviye", f"mainframe_{lv}_usd_ay",
-                         f"x86_{lv}_seviye", f"x86_{lv}_usd_ay"]
+                head += [f"mainframe_{lv}_level", f"mainframe_{lv}_usd_month",
+                         f"x86_{lv}_level", f"x86_{lv}_usd_month"]
             w.writerow(head)
             for i, v in enumerate(d["xs"]):
                 row = ["" if v is None else v]
@@ -253,7 +253,7 @@ class SweepTab:
                     r = d["rows"][lv][i]
                     for side in SIDES:
                         e = r[side]
-                        row += [e["ozet"], round(e["total"], 2)] if e else ["kurulamaz", ""]
+                        row += [e["label"], round(e["total"], 2)] if e else ["infeasible", ""]
                 w.writerow(row)
 
 
@@ -263,59 +263,59 @@ class App:
         self.center, self.info = center, info
         self.center_version = 0
         self.worker = Worker(root)
-        root.title("CSE4398 · Mainframe vs x86 duyarlılık arayüzü")
+        root.title("CSE4398 · Mainframe vs x86 sensitivity GUI")
         root.geometry("1440x900")
-        self.status = tk.StringVar(value="Hazır.")
-        self.gran = tk.StringVar(value="donanim")
-        self.metric = tk.StringVar(value="aylik")
+        self.status = tk.StringVar(value="Ready.")
+        self.gran = tk.StringVar(value=engine.DEFAULT_GRANULARITY)
+        self.metric = tk.StringVar(value="monthly")
         self.band = tk.BooleanVar(value=False)
         self.ylog = tk.BooleanVar(value=False)
         self.path = None
-        self.kosu = 1
+        self.run = 1
 
         bar = ttk.Frame(root, padding=(8, 6))
         bar.pack(fill=tk.X)
-        ttk.Button(bar, text="Girdi dosyası aç…", command=self.open_file).pack(side=tk.LEFT)
-        ttk.Label(bar, text="  Koşu:").pack(side=tk.LEFT)
-        self.kosu_cb = ttk.Combobox(bar, width=40, state="readonly")
-        self.kosu_cb.pack(side=tk.LEFT)
-        self.kosu_cb.bind("<<ComboboxSelected>>", self._kosu_changed)
-        ttk.Button(bar, text="Varsayılan merkez", command=self.reset_defaults).pack(
+        ttk.Button(bar, text="Open input file…", command=self.open_file).pack(side=tk.LEFT)
+        ttk.Label(bar, text="  Run:").pack(side=tk.LEFT)
+        self.run_cb = ttk.Combobox(bar, width=40, state="readonly")
+        self.run_cb.pack(side=tk.LEFT)
+        self.run_cb.bind("<<ComboboxSelected>>", self._run_changed)
+        ttk.Button(bar, text="Default center", command=self.reset_defaults).pack(
             side=tk.LEFT, padx=6)
         ttk.Separator(bar, orient=tk.VERTICAL).pack(side=tk.LEFT, fill=tk.Y, padx=8)
-        ttk.Label(bar, text="Renk değişimi:").pack(side=tk.LEFT)
+        ttk.Label(bar, text="Color changes at:").pack(side=tk.LEFT)
         g = ttk.Combobox(bar, width=44, state="readonly",
-                         values=list(motor.GRANULARITY.values()))
-        g.current(list(motor.GRANULARITY).index(self.gran.get()))
+                         values=list(engine.GRANULARITY.values()))
+        g.current(list(engine.GRANULARITY).index(self.gran.get()))
         g.bind("<<ComboboxSelected>>",
-               lambda e: (self.gran.set(list(motor.GRANULARITY)[g.current()]), self.redraw()))
+               lambda e: (self.gran.set(list(engine.GRANULARITY)[g.current()]), self.redraw()))
         g.pack(side=tk.LEFT, padx=4)
-        ttk.Label(bar, text="  Y ekseni:").pack(side=tk.LEFT)
+        ttk.Label(bar, text="  Y axis:").pack(side=tk.LEFT)
         mcb = ttk.Combobox(bar, width=24, state="readonly", values=list(METRICS.values()))
         mcb.current(0)
         mcb.bind("<<ComboboxSelected>>",
                  lambda e: (self.metric.set(list(METRICS)[mcb.current()]), self.redraw()))
         mcb.pack(side=tk.LEFT, padx=4)
-        ttk.Checkbutton(bar, text="low–high aralık bandı", variable=self.band,
+        ttk.Checkbutton(bar, text="low–high range band", variable=self.band,
                         command=self._band_changed).pack(side=tk.LEFT, padx=8)
         ttk.Checkbutton(bar, text="Y log", variable=self.ylog,
                         command=self.redraw).pack(side=tk.LEFT)
-        ttk.Button(bar, text="CSV kaydet", command=self.save_csv).pack(side=tk.RIGHT)
-        ttk.Button(bar, text="PDF rapor…", command=self.save_pdf).pack(side=tk.RIGHT, padx=4)
-        ttk.Button(bar, text="PNG kaydet", command=self.save_png).pack(side=tk.RIGHT, padx=4)
+        ttk.Button(bar, text="Save CSV", command=self.save_csv).pack(side=tk.RIGHT)
+        ttk.Button(bar, text="PDF report…", command=self.save_pdf).pack(side=tk.RIGHT, padx=4)
+        ttk.Button(bar, text="Save PNG", command=self.save_png).pack(side=tk.RIGHT, padx=4)
 
         main = ttk.PanedWindow(root, orient=tk.HORIZONTAL)
         main.pack(fill=tk.BOTH, expand=True)
         left = ttk.Frame(main, padding=8)
         main.add(left, weight=0)
-        self.nb = ttk.Notebook(main, style="Yan.TNotebook")
+        self.nb = ttk.Notebook(main, style="Side.TNotebook")
         main.add(self.nb, weight=1)
         self._build_form(left)
 
         self.summary = tk.Text(self.nb, wrap=tk.WORD, font=("Consolas", 10), padx=12, pady=10)
-        self.nb.add(self.summary, text="Merkez nokta")
+        self.nb.add(self.summary, text="Center point")
         self.tabs = []
-        for p in motor.PARAMS:
+        for p in engine.PARAMS:
             t = SweepTab(self, p)
             self.tabs.append(t)
             self.nb.add(t.frame, text=p.title)
@@ -326,9 +326,9 @@ class App:
         self._load_form()
         self.compute_summary()
 
-    # ---- merkez formu ------------------------------------------------------------
+    # ---- center form ---------------------------------------------------------
     def _build_form(self, f):
-        ttk.Label(f, text="Merkez nokta", font=("Segoe UI", 11, "bold")).grid(
+        ttk.Label(f, text="Center point", font=("Segoe UI", 11, "bold")).grid(
             row=0, column=0, columnspan=2, sticky=tk.W)
         self.src_lbl = ttk.Label(f, text="", wraplength=270, foreground=MUTED)
         self.src_lbl.grid(row=1, column=0, columnspan=2, sticky=tk.W, pady=(0, 6))
@@ -342,11 +342,11 @@ class App:
             self.vars[k] = v
         r = len(FORM) + 2
         self.extrap = tk.BooleanVar()
-        ttk.Checkbutton(f, text="Kalibrasyon dışı x86 düğümleri", variable=self.extrap).grid(
+        ttk.Checkbutton(f, text="Uncalibrated x86 nodes", variable=self.extrap).grid(
             row=r, column=0, columnspan=2, sticky=tk.W)
-        ttk.Label(f, text="Boş alan = model varsayılanı / kısıt yok.", foreground=MUTED).grid(
+        ttk.Label(f, text="Empty field = model default / no constraint.", foreground=MUTED).grid(
             row=r + 1, column=0, columnspan=2, sticky=tk.W, pady=(4, 0))
-        ttk.Button(f, text="Merkezi uygula ve yeniden hesapla", command=self.apply_form).grid(
+        ttk.Button(f, text="Apply center and recalculate", command=self.apply_form).grid(
             row=r + 2, column=0, columnspan=2, sticky=tk.EW, pady=8)
 
     def _load_form(self):
@@ -354,11 +354,11 @@ class App:
             val = self.center.get(k)
             v.set("" if val is None else (f"{val:g}" if isinstance(val, float) else str(val)))
         self.extrap.set(bool(self.center.get("allow_extrapolation")))
-        txt = self.info["kaynak"]
-        if self.info["yok_sayilan"]:
-            txt += "\nStatik modda yok sayılan: " + ", ".join(self.info["yok_sayilan"])
+        txt = self.info["source"]
+        if self.info["ignored"]:
+            txt += "\nIgnored in static mode: " + ", ".join(self.info["ignored"])
         if self.info.get("prices"):
-            txt += f"\nFiyat dosyası: {os.path.basename(self.info['prices'])}"
+            txt += f"\nPrice file: {os.path.basename(self.info['prices'])}"
         self.src_lbl.configure(text=txt)
 
     def apply_form(self):
@@ -376,17 +376,17 @@ class App:
                     new[k] = float(s)
             new["allow_extrapolation"] = self.extrap.get()
             if not new["tps"] or new["tps"] <= 0:
-                raise ValueError("TPS pozitif olmalı")
+                raise ValueError("TPS must be positive")
             if not new["availability"] or not 0 < new["availability"] < 1:
-                raise ValueError("availability 0 ile 1 arasında olmalı")
+                raise ValueError("availability must be between 0 and 1")
             if new["latency_percentile"] is None:
                 new["latency_percentile"] = 99
         except ValueError as e:
-            messagebox.showerror("Girdi hatası", str(e))
+            messagebox.showerror("Input error", str(e))
             return
         self.center = new
-        self.info = dict(self.info, kaynak=self.info["kaynak"].split(" [elle")[0] +
-                         " [elle düzenlendi]")
+        self.info = dict(self.info, source=self.info["source"].split(" [edited")[0] +
+                         " [edited by hand]")
         self._load_form()
         self._recenter()
 
@@ -398,62 +398,62 @@ class App:
     def center_text(self):
         c = self.center
         parts = [f"{float(c['tps']):,.0f} TPS", c["workload"],
-                 motor._pct(float(c["availability"]))]
-        for k, fmt in (("rpo_seconds", "RPO {:g} s"), ("rto_minutes", "RTO {:g} dk"),
+                 engine.pct(float(c["availability"]))]
+        for k, fmt in (("rpo_seconds", "RPO {:g} s"), ("rto_minutes", "RTO {:g} min"),
                        ("latency_ms", "p{p} {:g} ms"), ("data_tb", "{:g} TB")):
             if c.get(k) is not None:
                 parts.append(fmt.format(c[k], p=c.get("latency_percentile", 99)))
         return ", ".join(parts)
 
-    # ---- dosya ---------------------------------------------------------------------
+    # ---- file ------------------------------------------------------------------
     def open_file(self):
         start = os.path.join(HERE, "..", "..", "sunum_demo", "kompakt", "inputs")
         path = filedialog.askopenfilename(
-            title="Girdi dosyası (case JSON ya da düz sözlük)",
+            title="Input file (case JSON or flat dictionary)",
             initialdir=os.path.normpath(start), filetypes=[("JSON", "*.json")])
         if path:
             self.load(path, 1)
 
-    def load(self, path, kosu):
+    def load(self, path, run):
         import json
         try:
-            center, info = motor.load_center(path, kosu)
+            center, info = engine.load_center(path, run)
             with open(path, encoding="utf-8") as f:
                 data = json.load(f)
         except (OSError, ValueError, KeyError) as e:
-            messagebox.showerror("Dosya okunamadı", str(e))
+            messagebox.showerror("Could not read the file", str(e))
             return
-        self.path, self.kosu = path, kosu
-        runs = data.get("kosular")
+        self.path, self.run = path, run
+        runs = data.get("kosular") or data.get("runs")
         if runs:
-            self.kosu_cb.configure(values=[f"{i}. {r.get('etiket', '')} ({r.get('model', '')})"
+            self.run_cb.configure(values=[f"{i}. {r.get('label_en') or r.get('label') or r.get('etiket', '')} ({r.get('model', '')})"
                                            for i, r in enumerate(runs, 1)])
-            self.kosu_cb.current(kosu - 1)
+            self.run_cb.current(run - 1)
         else:
-            self.kosu_cb.configure(values=[])
-            self.kosu_cb.set("")
+            self.run_cb.configure(values=[])
+            self.run_cb.set("")
         if info.get("prices"):
             try:
-                motor.apply_price_file(info["prices"])
+                engine.apply_price_file(info["prices"])
             except (OSError, ValueError, KeyError) as e:
-                messagebox.showwarning("Fiyat dosyası", f"Uygulanamadı: {e}")
+                messagebox.showwarning("Price file", f"Could not apply: {e}")
         self.center, self.info = center, info
         self._load_form()
         self._recenter()
 
-    def _kosu_changed(self, _e):
+    def _run_changed(self, _e):
         if self.path:
-            self.load(self.path, self.kosu_cb.current() + 1)
+            self.load(self.path, self.run_cb.current() + 1)
 
     def reset_defaults(self):
         self.path = None
-        self.kosu_cb.configure(values=[])
-        self.kosu_cb.set("")
-        self.center, self.info = motor.load_center(None)
+        self.run_cb.configure(values=[])
+        self.run_cb.set("")
+        self.center, self.info = engine.load_center(None)
         self._load_form()
         self._recenter()
 
-    # ---- sekmeler ---------------------------------------------------------------------
+    # ---- tabs ------------------------------------------------------------------
     def current_tab(self):
         sel = self.nb.select()
         for t in self.tabs:
@@ -478,106 +478,106 @@ class App:
         center = dict(self.center)
 
         def job(progress):
-            return {lv: motor.solve_point(center, lv) for lv in ("mid", "low", "high")}
+            return {lv: engine.solve_point(center, lv) for lv in ("mid", "low", "high")}
 
         def done(res, err):
             self.summary.configure(state=tk.NORMAL)
             self.summary.delete("1.0", tk.END)
             if err is not None:
-                self.summary.insert(tk.END, f"Hata: {err}")
+                self.summary.insert(tk.END, f"Error: {err}")
                 return
             tps = float(center["tps"])
-            lines = ["MERKEZ NOKTA", "=" * 72, f"Kaynak: {self.info['kaynak']}", ""]
+            lines = ["CENTER POINT", "=" * 72, f"Source: {self.info['source']}", ""]
             for k, lab, _ in FORM:
                 v = center.get(k)
                 lines.append(f"  {lab:<30} {'-' if v is None else v}")
-            lines += ["", "EN UCUZ FEASIBLE YAPILANDIRMA (mid)", "-" * 72]
+            lines += ["", "CHEAPEST FEASIBLE CONFIGURATION (mid)", "-" * 72]
             mid = res["mid"]
             for side in SIDES:
                 e = mid[side]
                 lines.append(f"  {SIDE_NAME[side]:<10} " + (
-                    (f"karşılığı yok ({mid['x86_yok']})" if side == "x86" and mid.get("x86_yok")
-                     else "kurulamaz (girdiler bu tarafta sağlanamıyor)") if e is None else
-                    f"{e['ozet']}\n             {money(e['total'])}/ay · "
-                    f"${e['total'] / tps:,.2f}/TPS-ay"))
+                    (f"no counterpart ({mid['x86_na']})" if side == "x86" and mid.get("x86_na")
+                     else "infeasible (the inputs cannot be met on this side)") if e is None else
+                    f"{e['label']}\n             {money(e['total'])}/month · "
+                    f"${e['total'] / tps:,.2f}/TPS-month"))
             m, xx = mid["mainframe"], mid["x86"]
             if m and xx:
-                lines.append(f"\n  Oran mainframe / x86: {m['total'] / xx['total']:.2f} → "
-                             f"{'x86' if xx['total'] < m['total'] else 'mainframe'} ucuz")
-            lines += ["", "ARALIK (her taraf kendi low / mid / high parametreleriyle)", "-" * 72]
+                lines.append(f"\n  Ratio mainframe / x86: {m['total'] / xx['total']:.2f} → "
+                             f"{'x86' if xx['total'] < m['total'] else 'mainframe'} cheaper")
+            lines += ["", "RANGE (each side with its own low / mid / high parameters)", "-" * 72]
             for side in SIDES:
                 vals = [res[lv][side] for lv in ("low", "mid", "high")]
                 lines.append(f"  {SIDE_NAME[side]:<10} " + " / ".join(
-                    "kurulamaz" if e is None else money(e["total"]) for e in vals) + "  ($/ay)")
-            lines += ["", "Sekmeler: her sekme tek bir girdiyi merkez etrafında tarar; "
-                          "diğer girdiler yukarıdaki değerlerde sabit kalır.",
-                      "Grafikte düz çizgi mainframe, kesikli çizgi x86. Renk, en ucuz feasible "
-                      "seviye değiştiği noktada değişir (♦ işareti); legend taraf · seviye "
-                      "adını yazar. Renk değişiminin hangi ayrıntıda olacağını üst çubuktaki "
-                      "'Renk değişimi' seçer."]
+                    "infeasible" if e is None else money(e["total"]) for e in vals) + "  ($/month)")
+            lines += ["", "Tabs: each tab sweeps one input around the center; "
+                          "the other inputs stay fixed at the values above.",
+                      "In the chart the solid line is mainframe, the dashed line x86. The color "
+                      "changes where the cheapest feasible level changes (♦ marker); the legend "
+                      "names side · level. 'Color changes at' in the toolbar picks the "
+                      "granularity of a level change."]
             self.summary.insert(tk.END, "\n".join(lines))
             self.summary.configure(state=tk.DISABLED)
 
         self.worker.submit(job, done)
 
-    # ---- disa aktarma ---------------------------------------------------------------
+    # ---- export ------------------------------------------------------------
     def save_png(self):
         t = self.current_tab()
         if t is None or t.data is None:
-            messagebox.showinfo("PNG", "Önce bir girdi sekmesi açın.")
+            messagebox.showinfo("PNG", "Open an input tab first.")
             return
         p = filedialog.asksaveasfilename(defaultextension=".png",
-                                         initialfile=f"duyarlilik_{t.param.key}.png")
+                                         initialfile=f"sensitivity_{t.param.key}.png")
         if p:
             t.save_png(p)
-            self.status.set(f"Kaydedildi: {p}")
+            self.status.set(f"Saved: {p}")
 
     def save_pdf(self):
-        """Merkez nokta icin 17 grafikli PDF rapor (rapor.py ile ayni)."""
-        import rapor
-        name = "referans_case01_varsayilan" if not self.path else \
-            rapor._slug(self.path, self.kosu)
+        """PDF report with 17 charts for the center point (same as report.py)."""
+        import report
+        name = report.DEFAULT_NAME if not self.path else \
+            report._slug(self.path, self.run)
         p = filedialog.asksaveasfilename(defaultextension=".pdf", initialfile=f"{name}.pdf",
-                                         initialdir=rapor.OUT_DIR if os.path.isdir(rapor.OUT_DIR)
+                                         initialdir=report.OUT_DIR if os.path.isdir(report.OUT_DIR)
                                          else None)
         if not p:
             return
         center, info = dict(self.center), dict(self.info)
         gran = self.gran.get()
 
-        def job(progress):   # rapor her zaman low / mid / high bandiyla (aralik ciktisi)
-            return rapor.build_report(center, info, p, gran, True, progress)
+        def job(progress):   # the report always has the low / mid / high band (range output)
+            return report.build_report(center, info, p, gran, True, progress)
 
         def done(res, err):
-            self.status.set(f"PDF rapor hatası: {err}" if err else f"PDF rapor kaydedildi: {res}")
+            self.status.set(f"PDF report error: {err}" if err else f"PDF report saved: {res}")
 
         self.worker.submit(job, done,
-                           lambda i, n: self.status.set(f"PDF rapor: grafik {i}/{n} hesaplanıyor"))
+                           lambda i, n: self.status.set(f"PDF report: calculating chart {i}/{n}"))
 
     def save_csv(self):
         t = self.current_tab()
         if t is None or t.data is None:
-            messagebox.showinfo("CSV", "Önce bir girdi sekmesi açın.")
+            messagebox.showinfo("CSV", "Open an input tab first.")
             return
         p = filedialog.asksaveasfilename(defaultextension=".csv",
-                                         initialfile=f"duyarlilik_{t.param.key}.csv")
+                                         initialfile=f"sensitivity_{t.param.key}.csv")
         if p:
             t.save_csv(p)
-            self.status.set(f"Kaydedildi: {p}")
+            self.status.set(f"Saved: {p}")
 
 
 def _style(root):
-    """Sekmeler solda alt alta (17 girdi tek satira sigmaz)."""
+    """Tabs stacked on the left (17 inputs do not fit in one row)."""
     st = ttk.Style(root)
-    st.configure("Yan.TNotebook", tabposition="wn")
-    st.configure("Yan.TNotebook.Tab", padding=(10, 4), width=22, anchor=tk.W)
+    st.configure("Side.TNotebook", tabposition="wn")
+    st.configure("Side.TNotebook.Tab", padding=(10, 4), width=22, anchor=tk.W)
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Mainframe vs x86 duyarlılık arayüzü")
-    ap.add_argument("--input", default=None, help="case JSON ya da düz girdi sözlüğü")
-    ap.add_argument("--kosu", type=int, default=1)
-    ap.add_argument("--sekme", default=None, help="açılışta seçilecek girdi (ör. tps)")
+    ap = argparse.ArgumentParser(description="Mainframe vs x86 sensitivity GUI")
+    ap.add_argument("--input", default=None, help="case JSON or flat input dictionary")
+    ap.add_argument("--run", type=int, default=1)
+    ap.add_argument("--tab", default=None, help="input tab to select at start (e.g. tps)")
     a = ap.parse_args(argv)
     root = tk.Tk()
     try:
@@ -585,13 +585,13 @@ def main(argv=None):
     except tk.TclError:
         pass
     _style(root)
-    center, info = motor.load_center(None)
+    center, info = engine.load_center(None)
     app = App(root, center, info)
     if a.input:
-        app.load(a.input, a.kosu)
-    if a.sekme:
+        app.load(a.input, a.run)
+    if a.tab:
         for t in app.tabs:
-            if t.param.key == a.sekme:
+            if t.param.key == a.tab:
                 app.nb.select(t.frame)
     root.mainloop()
 

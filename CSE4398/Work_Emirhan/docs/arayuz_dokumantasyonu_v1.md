@@ -1,6 +1,6 @@
 # Duyarlılık arayüzü ve PDF raporlar — dokümantasyon v1
 
-*2026-12-06 · kod: `src/arayuz/` · log: PROJECT_LOG Oturum 16–17*
+*2026-12-06 · kod: `src/gui/` · log: PROJECT_LOG Oturum 16–17, 19 (Oturum 19: arayüz ve PDF raporlar İngilizceye çevrildi; bu doküman Türkçe kalır, ekran ve rapor metinleri İngilizce adlarıyla anılır)*
 
 ## 1. Amaç
 
@@ -16,21 +16,21 @@ Modelin ana çıktıları kesişim noktaları ve duyarlılık analizi. Komut sat
 
 | Dosya | Görev |
 |---|---|
-| `motor.py` | Tarama motoru: merkez noktayı okur, bir girdinin ızgarasını üretir, her noktada iki modeli çözer, seviye etiketlerini, seviye geçişlerini ve kazanan bölgelerini çıkarır. Arayüzsüz de çalışır (`--param`). |
-| `cizim.py` | Tek tarama grafiği (matplotlib). Arayüz ve PDF rapor aynı fonksiyonu kullanır, böylece ekrandaki grafik ile rapordaki grafik birebir aynıdır. |
-| `uygulama.py` | Tkinter masaüstü arayüzü: merkez formu, solda alt alta sekmeler, grafik, nokta tablosu, PNG / CSV / PDF dışa aktarma. |
-| `rapor.py` | PDF rapor üreticisi: tek koşu ya da bütün case koşuları (`--tum-case`). |
-| `test_motor.py` | 8 test (merkez = CLI OZET, diğer girdiler sabit, yalnızca-x86 girdisi, seviye geçişi, kurulamaz noktalar, case dosyası, aralık sırası, PDF sayfa sayısı). |
-| `gereksinimler.txt` | `matplotlib` (Tkinter Python ile gelir). |
-| `../../arayuz_baslat.bat` | Windows'ta çift tıklayarak başlatma. |
+| `engine.py` | Tarama motoru: merkez noktayı okur, bir girdinin ızgarasını üretir, her noktada iki modeli çözer, seviye etiketlerini, seviye geçişlerini ve kazanan bölgelerini çıkarır. Arayüzsüz de çalışır (`--param`). |
+| `plotting.py` | Tek tarama grafiği (matplotlib). Arayüz ve PDF rapor aynı fonksiyonu kullanır, böylece ekrandaki grafik ile rapordaki grafik birebir aynıdır. |
+| `app.py` | Tkinter masaüstü arayüzü: merkez formu, solda alt alta sekmeler, grafik, nokta tablosu, PNG / CSV / PDF dışa aktarma. |
+| `report.py` | PDF rapor üreticisi: tek koşu ya da bütün case koşuları (`--all-cases`). |
+| `test_engine.py` | 8 test (merkez = CLI OZET, diğer girdiler sabit, yalnızca-x86 girdisi, seviye geçişi, kurulamaz noktalar, case dosyası, aralık sırası, PDF sayfa sayısı). |
+| `requirements.txt` | `matplotlib` (Tkinter Python ile gelir). |
+| `../../start_gui.bat` | Windows'ta çift tıklayarak başlatma. |
 
 Model koduna (`common_model.py`, `mainframe_model.py`, `x86_model.py`, `ozet.py`) dokunulmadı.
 
 ## 3. Merkez nokta
 
 - **Varsayılan:** Case 1 referansı: 10.000 TPS, `oltp_rw`, %99,9, 20 TB, diğer her şey model varsayılanı.
-- **Dosyadan:** kompakt demonun case dosyaları (`sunum_demo/kompakt/inputs/case_NN_*.json`, koşu `--kosu N` ya da arayüzdeki "Koşu" menüsüyle seçilir) ya da düz bir girdi sözlüğü (`{"tps": 5000, "latency_ms": 20}`).
-- **Elle:** soldaki formda değiştirip "Merkezi uygula". Boş alan = model varsayılanı / kısıt yok.
+- **Dosyadan:** kompakt demonun case dosyaları (`sunum_demo/kompakt/inputs/case_NN_*.json`, koşu `--run N` ya da arayüzdeki "Run" menüsüyle seçilir) ya da düz bir girdi sözlüğü (`{"tps": 5000, "latency_ms": 20}`).
+- **Elle:** soldaki formda değiştirip "Apply center and recalculate". Boş alan = model varsayılanı / kısıt yok.
 - Dosyada `prices` varsa kullanıcı fiyat dosyası uygulanır (CLI `--prices` ile aynı).
 - Kapsam statik moddur. `yearly`, `npv`, `range`, `compare`, `preset` bayrakları yok sayılır ve ekranda / raporda yazılır. Yıllık modda TPS yerine `avg_tps` merkez alınır.
 
@@ -79,7 +79,7 @@ Gerekçe: kademe neredeyse her TPS adımında değiştiği için (TPS taramasın
 
 ## 6. Aralık
 
-"low–high aralık bandı" seçilince her nokta üç kez çözülür (low / mid / high). Gölge, her tarafın **kendi** `--range` tablosundaki low ve high değerleriyle hesaplanan maliyet zarfıdır. Çizgi mid senaryodur. Projenin nihai çıktısı aralık olduğu için PDF rapor bandı her zaman içerir.
+"low–high range band" seçilince her nokta üç kez çözülür (low / mid / high). Gölge, her tarafın **kendi** `--range` tablosundaki low ve high değerleriyle hesaplanan maliyet zarfıdır. Çizgi mid senaryodur. Projenin nihai çıktısı aralık olduğu için PDF rapor bandı her zaman içerir.
 
 Band mid'e göre çok genişse (ör. 10K'da mainframe high/mid ≈ 4,8) doğrusal eksende çizgiler ezilir. Arayüzde "Y log" seçeneği var. Raporda band, mid'in en yüksek değerinin 3 katını aşarsa Y ekseni otomatik log olur ve eksen etiketinde yazar.
 
@@ -87,9 +87,9 @@ Sınır: eşleştirilmiş senaryolar (KB-18; ortak parametreler iki tarafta ayn�
 
 ## 7. Arayüz
 
-- **Üst çubuk:** Girdi dosyası aç, Koşu seçimi, Varsayılan merkez, Renk değişimi (seviye ayrıntısı), Y ekseni ($/ay ya da $/TPS-ay), low–high bandı, Y log, PDF rapor, PNG kaydet, CSV kaydet.
+- **Üst çubuk:** Open input file, Run, Default center, Color changes at (seviye ayrıntısı: Full configuration / Hardware class / Architecture), Y axis ($/month ya da $/TPS-month), low–high range band, Y log, PDF report, Save PNG, Save CSV.
 - **Sol:** merkez nokta formu.
-- **Sekmeler (alt alta):** Merkez nokta özeti ve 17 girdi. Bir sekme ilk açıldığında hesaplanır (~0,5 s; bantla ~1,5 s), sonra önbellekten gelir. Merkez ya da band değişince yeniden hesaplanır.
+- **Sekmeler (alt alta):** "Center point" özeti ve 17 girdi. Bir sekme ilk açıldığında hesaplanır (~0,5 s; bantla ~1,5 s), sonra önbellekten gelir. Merkez ya da band değişince yeniden hesaplanır.
 - **Grafik:** fareyle bir noktanın üzerine gelince iki tarafın tam yapılandırması ve maliyeti görünür. matplotlib araç çubuğuyla yakınlaştırma ve kaydırma yapılabilir.
 - **Tablo:** her noktada iki tarafın tam yapılandırması, maliyeti, MF/x86 oranı ve kazanan. Merkez satırı vurguludur.
 - Modeller global parametre değiştirdiği için (`use_values`) hesaplar tek bir iş parçacığında sırayla çalışır ve arayüz donmaz.
@@ -97,13 +97,13 @@ Sınır: eşleştirilmiş senaryolar (KB-18; ortak parametreler iki tarafta ayn�
 ## 8. PDF rapor
 
 ```
-python src/arayuz/rapor.py                                     # varsayılan merkez
-python src/arayuz/rapor.py --input sunum_demo/kompakt/inputs/case_04_availability.json --kosu 2
-python src/arayuz/rapor.py --tum-case                          # 14 case, 62 koşu → 62 PDF
-python src/arayuz/rapor.py --seviye kademe --bantsiz --cikti x.pdf
+python src/gui/report.py                                     # varsayılan merkez
+python src/gui/report.py --input sunum_demo/kompakt/inputs/case_04_availability.json --run 2
+python src/gui/report.py --all-cases                         # 14 case, 62 koşu → 62 PDF
+python src/gui/report.py --level tier --no-band --output x.pdf
 ```
 
-Arayüzde "PDF rapor…" o anki merkez ve seviye ayrıntısıyla aynı raporu yazar. Varsayılan klasör `data/out/raporlar/`. Dosya adı `case_NN_<ad>_kosuMM.pdf` biçimindedir.
+Arayüzde "PDF report…" o anki merkez ve seviye ayrıntısıyla aynı raporu yazar. Varsayılan klasör `data/out/reports/`. Dosya adı `case_NN_<ad>_runMM.pdf` biçimindedir; varsayılan merkezin raporu `reference_case01_default.pdf`. Rapor metni İngilizcedir. Daha önce üretilmiş Türkçe raporlar `data/out/raporlar/` altında olduğu gibi duruyor (yeniden üretilmedi).
 
 Sayfalar (A4 yatay, 20 sayfa):
 
@@ -127,4 +127,4 @@ Yorum metni model sonucundan otomatik üretilir, elle yazılmaz.
 - Statik mod. Yıllık (A/B/C fiyatlama) ve NPV taramaları yok.
 - Band'ler her tarafın kendi aralığıyla. KB-18 eşleştirilmiş senaryoları yok.
 - Kesikli eksenlerde çizgi noktaları birleştirir ama ara değer anlamı taşımaz.
-- Seviye etiketleri model çıktısından gelir (ASCII; ör. `dugum`).
+- Seviye etiketleri arayüzde İngilizce üretilir (ör. `M1 z16 A01 Max39`, `X1 PG, 2x8c nodes`); case dosyalarındaki koşu etiketleri Türkçe kalır, çünkü onlar demo girdisidir.

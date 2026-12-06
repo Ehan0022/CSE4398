@@ -1,6 +1,7 @@
 {
   "case": 3,
   "baslik": "Latency hedefi: yok / p99 50 ms / 20 ms / 10 ms (mainframe kademesi)",
+  "title_en": "Latency target: none / p99 50 ms / 20 ms / 10 ms (mainframe tier)",
   "aciklama": "Yalnızca latency hedefi değişir. Sıkı p99 hedefi kuyruk modelinde (M/M/1) izin verilen kullanım oranını düşürür, model daha büyük kademe seçer.",
   "ozet_deseni": "KADEME|tavani|utilization:|tahmini p99|p99 ~|kullanim %|AYLIK",
   "not": "Her kosuda modelin butun senaryo girdileri acikca yazilidir. 'referanstan_farkli', Case 1 referansindan (10K TPS, diger her sey varsayilan) farkli olan alanlardir. null = o girdi verilmedi (anlami girdi_sozlugu'nde). Fiyat ve maliyet parametreleri _fiyat_parametreleri.json'dadir.",
@@ -213,6 +214,7 @@
   "kosular": [
     {
       "etiket": "hedef yok",
+      "label_en": "no target",
       "model": "mainframe",
       "referanstan_farkli": [],
       "girdi": {
@@ -245,6 +247,7 @@
     },
     {
       "etiket": "p99 50 ms",
+      "label_en": "p99 50 ms",
       "model": "mainframe",
       "referanstan_farkli": [
         "latency_ms"
@@ -279,6 +282,7 @@
     },
     {
       "etiket": "p99 20 ms",
+      "label_en": "p99 20 ms",
       "model": "mainframe",
       "referanstan_farkli": [
         "latency_ms"
@@ -313,6 +317,7 @@
     },
     {
       "etiket": "p99 10 ms",
+      "label_en": "p99 10 ms",
       "model": "mainframe",
       "referanstan_farkli": [
         "latency_ms"
@@ -347,6 +352,7 @@
     },
     {
       "etiket": "x86, p99 20 ms",
+      "label_en": "x86, p99 20 ms",
       "model": "x86",
       "referanstan_farkli": [
         "latency_ms"

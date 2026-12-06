@@ -1,6 +1,6 @@
 """
-Tek-girdi tarama grafigi: arayuz (uygulama.py) ve PDF rapor (rapor.py) ayni
-cizimi kullanir. Yalnizca matplotlib; Tkinter gerekmez.
+One-input sweep chart: the GUI (app.py) and the PDF report (report.py) draw
+the same figure. matplotlib only; no Tkinter needed.
 """
 import os
 import sys
@@ -12,21 +12,21 @@ from matplotlib.ticker import FuncFormatter
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
-import motor  # noqa: E402
+import engine  # noqa: E402
 
-# Metinlerde '$' para birimidir; matplotlib bunu mathtext sanmasin.
+# '$' in labels is a currency sign; keep matplotlib from parsing it as mathtext.
 matplotlib.rcParams["text.parse_math"] = False
 
 SIDES = ("mainframe", "x86")
 SIDE_NAME = {"mainframe": "Mainframe", "x86": "x86"}
 SIDE_CMAP = {"mainframe": "Blues", "x86": "Oranges"}
 SIDE_STYLE = {"mainframe": dict(ls="-", marker="o"), "x86": dict(ls="--", marker="s")}
-LEGEND_MAX = 12          # taraf basina legend'da gosterilen en fazla seviye
+LEGEND_MAX = 12          # most levels listed in the legend per side
 TEXT = "#333333"
 MUTED = "#777777"
 GRID = "#e6e6e6"
 
-METRICS = {"aylik": "Aylık toplam maliyet ($/ay)", "tps": "Birim maliyet ($/TPS-ay)"}
+METRICS = {"monthly": "Total monthly cost ($/month)", "tps": "Unit cost ($/TPS-month)"}
 
 def money(v, _pos=None):
     if v is None:
@@ -40,9 +40,9 @@ def money(v, _pos=None):
 
 
 def level_colors(labels, ys, side):
-    """Seviye -> renk. Renk seviyeye (varliga) baglidir, siraya degil: ayni seviye
-    yeniden gorunurse ayni rengi alir. Taraf basina tek renk tonu; ton seviyenin
-    ortalama maliyetine gore acik (ucuz) -> koyu (pahali)."""
+    """Level -> color. Color follows the level (the entity), not its order: a level
+    that reappears gets the same color. One hue per side; the shade goes from
+    light (cheap) to dark (expensive) by the level's mean cost."""
     acc = {}
     for lab, y in zip(labels, ys):
         if lab is not None and y is not None:
@@ -78,10 +78,10 @@ def ys_of(d, rows, side, metric, center_tps):
     return out
 
 
-def draw_sweep(fig, d, gran="donanim", metric="aylik", ylog=False, center_tps=10000.0,
+def draw_sweep(fig, d, gran=engine.DEFAULT_GRANULARITY, metric="monthly", ylog=False, center_tps=10000.0,
                center_text="", box=(0.0, 0.0, 1.0, 1.0)):
-    """Taramayi fig'e ciz. box: (sol, alt, sag, ust) figur kesri; grafik + legend
-    bu kutuya yerlesir. Donus: (ax, x konumlari, {taraf: y degerleri})."""
+    """Draw the sweep into fig. box: (left, bottom, right, top) figure fractions; the
+    chart and legend are placed inside it. Returns (ax, x positions, {side: y values})."""
     p = d["param"]
     fig.clear()
     ax = fig.add_subplot(111)
@@ -94,10 +94,10 @@ def draw_sweep(fig, d, gran="donanim", metric="aylik", ylog=False, center_tps=10
     for side in SIDES:
         ys = ys_of(d, rows, side, metric, center_tps)
         series[side] = ys
-        labels = [motor.level_label(side, r[side], gran) for r in rows]
+        labels = [engine.level_label(side, r[side], gran) for r in rows]
         colors = level_colors(labels, ys, side)
         st = SIDE_STYLE[side]
-        # low/high bandi
+        # low/high band
         if "low" in d["rows"]:
             lo = ys_of(d, d["rows"]["low"], side, metric, center_tps)
             hi = ys_of(d, d["rows"]["high"], side, metric, center_tps)
@@ -109,7 +109,7 @@ def draw_sweep(fig, d, gran="donanim", metric="aylik", ylog=False, center_tps=10
                     color=matplotlib.colormaps[SIDE_CMAP[side]](0.6), alpha=0.13,
                     lw=0, zorder=1)
                 ymax = max(ymax, max(b for b in hi if b is not None))
-        segs = motor.segments(rows, side, gran)
+        segs = engine.segments(rows, side, gran)
         prev_last = None
         for k, (lab, idx) in enumerate(segs):
             if lab is None:
@@ -122,7 +122,7 @@ def draw_sweep(fig, d, gran="donanim", metric="aylik", ylog=False, center_tps=10
             ax.plot([xs[i] for i in idx], [ys[i] for i in idx], color=colors[lab],
                     ls="none", marker=st["marker"], ms=4, zorder=4)
             if k > 0 and prev_last is not None:
-                # seviye degisim noktasi: buyuk isaret (renge ek ikinci kodlama)
+                # level change point: a large marker (second encoding besides color)
                 ax.plot(xs[idx[0]], ys[idx[0]], marker="D", ms=7, color=colors[lab],
                         mec="white", mew=1.2, zorder=5)
             prev_last = idx[-1]
@@ -131,18 +131,18 @@ def draw_sweep(fig, d, gran="donanim", metric="aylik", ylog=False, center_tps=10
             handles[side].append(Line2D([], [], color=colors[lab], ls=st["ls"], lw=2,
                                         marker=st["marker"], ms=5,
                                         label=f"{SIDE_NAME[side]} · {lab}"))
-    # kurulamaz isaretleri
+    # infeasible markers
     for side, yoff in (("mainframe", 0.02), ("x86", 0.05)):
         if infeasible_any[side]:
             pts = [xs[i] for i, r in enumerate(rows) if r[side] is None]
             ax.plot(pts, [yoff] * len(pts), transform=ax.get_xaxis_transform(),
                     ls="none", marker="x", ms=7, color=MUTED, zorder=5)
-            na = any(r.get("x86_yok") for r in rows) if side == "x86" else False
+            na = any(r.get("x86_na") for r in rows) if side == "x86" else False
             handles[side].append(Line2D([], [], ls="none", marker="x", color=MUTED,
-                                        label=f"{SIDE_NAME[side]} · kurulamaz "
-                                              f"(girdi bu tarafta sağlanamıyor"
-                                              + ("; redp_light: karşılığı yok)" if na else ")")))
-    # merkez
+                                        label=f"{SIDE_NAME[side]} · infeasible "
+                                              f"(inputs cannot be met on this side"
+                                              + ("; redp_light: no counterpart)" if na else ")")))
+    # center
     cx = d["center_x"]
     if p.kind == "cat":
         cpos = d["xs"].index(cx) if cx in d["xs"] else None
@@ -150,10 +150,10 @@ def draw_sweep(fig, d, gran="donanim", metric="aylik", ylog=False, center_tps=10
         cpos = float(cx) if cx is not None else None
     if cpos is not None:
         ax.axvline(cpos, color="#999999", ls=":", lw=1.3, zorder=2)
-        ax.text(cpos, 0.985, " merkez ", transform=ax.get_xaxis_transform(), ha="center",
+        ax.text(cpos, 0.985, " center ", transform=ax.get_xaxis_transform(), ha="center",
                 va="top", fontsize=8, color=MUTED, zorder=6,
                 bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none"))
-    # eksenler
+    # axes
     if p.kind == "cat":
         ax.set_xticks(xs)
         ax.set_xticklabels([p.fmt(v) for v in d["xs"]], rotation=30 if len(xs) > 6 else 0,
@@ -178,22 +178,22 @@ def draw_sweep(fig, d, gran="donanim", metric="aylik", ylog=False, center_tps=10
     for s in ("left", "bottom"):
         ax.spines[s].set_color("#bbbbbb")
     ax.tick_params(colors=TEXT, labelsize=9)
-    band = " · gölge: low–high aralığı" if "low" in d["rows"] else ""
-    ax.set_title(f"{p.title}: yalnızca bu girdi değişiyor, diğerleri merkezde sabit\n"
-                 f"Merkez: {center_text}   ·   seviye: "
-                 f"{motor.GRANULARITY[gran].split(' (')[0].lower()}{band}",
+    band = " · shading: low–high range" if "low" in d["rows"] else ""
+    ax.set_title(f"{p.title}: only this input changes, all others fixed at the center\n"
+                 f"Center: {center_text}   ·   level: "
+                 f"{engine.GRANULARITY[gran].split(' (')[0].lower()}{band}",
                  fontsize=10, color=TEXT, loc="left")
     if p.note:
         ax.text(0.0, -0.13 if p.kind != "cat" else -0.2, p.note, transform=ax.transAxes,
                 fontsize=8, color=MUTED)
-    # legend: iki sutun (mainframe | x86), cok seviyede kisalt
+    # legend: two columns (mainframe | x86), shortened when there are many levels
     cols = []
     for side in SIDES:
         h = handles[side]
         if len(h) > LEGEND_MAX:
             extra = len(h) - LEGEND_MAX + 1
             h = h[:LEGEND_MAX // 2] + [Line2D([], [], ls="none", label=(
-                f"… {extra} seviye daha (tabloda)"))] + h[-(LEGEND_MAX // 2 - 1):]
+                f"… {extra} more levels (see table)"))] + h[-(LEGEND_MAX // 2 - 1):]
         cols.append(h)
     n = max(len(c) for c in cols)
     for c in cols:

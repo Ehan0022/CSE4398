@@ -1,6 +1,7 @@
 {
   "case": 13,
   "baslik": "Mainframe kazanir: siki latency + yuksek availability, olcek ve personel orani; yalniz-mainframe noktalari",
+  "title_en": "Mainframe wins: tight latency + high availability, scale and staff ratio; mainframe-only points",
   "aciklama": "Mainframe'in kazandigi noktalar (model degismedi, 2026-12-06). Maliyet kazanimi: siki latency (p99 10 ms) + yuksek availability x86'yi cok dugumlu X4 Oracle aktif-aktife zorlar ve basabas personel oranini 1,42-1,59'a indirir; personel orani basabasin uzerinde (1,5 / 1,75 / 2,0 / 2,25) mainframe ucuz. Son uc kosu fizibilite kazanimidir: x86 hedefi saglayamaz (p99 7 ms; %99,99 + p99 10 ms 50K'da; %99,9995 50K'da), maliyet karsilastirmasi degildir.",
   "ozet_deseni": "SECILEN TOPOLOJI|SECILEN YIGIN|mainframe:|x86: |oran \\(|basabas|SONUC|personel:",
   "not": "Her kosuda modelin butun senaryo girdileri acikca yazilidir. 'referanstan_farkli', Case 1 referansindan (10K TPS, diger her sey varsayilan) farkli olan alanlardir. null = o girdi verilmedi (anlami girdi_sozlugu'nde). Fiyat ve maliyet parametreleri _fiyat_parametreleri.json'dadir.",
@@ -213,6 +214,7 @@
   "kosular": [
     {
       "etiket": "kart onayi 10K, %99,99, p99 10 ms, personel 1,5",
+      "label_en": "card authorization 10K, 99.99%, p99 10 ms, staff 1.5",
       "model": "x86",
       "referanstan_farkli": [
         "availability",
@@ -254,6 +256,7 @@
     },
     {
       "etiket": "10K, %99,995, p99 10 ms, personel 1,75",
+      "label_en": "10K, 99.995%, p99 10 ms, staff 1.75",
       "model": "x86",
       "referanstan_farkli": [
         "availability",
@@ -295,6 +298,7 @@
     },
     {
       "etiket": "50K, %99,999, personel 2,0",
+      "label_en": "50K, 99.999%, staff 2.0",
       "model": "x86",
       "referanstan_farkli": [
         "tps",
@@ -336,6 +340,7 @@
     },
     {
       "etiket": "100K, personel 2,25",
+      "label_en": "100K, staff 2.25",
       "model": "x86",
       "referanstan_farkli": [
         "tps",
@@ -376,6 +381,7 @@
     },
     {
       "etiket": "yalniz mainframe: 10K, p99 7 ms",
+      "label_en": "mainframe only: 10K, p99 7 ms",
       "model": "x86",
       "referanstan_farkli": [
         "latency_ms"
@@ -415,6 +421,7 @@
     },
     {
       "etiket": "yalniz mainframe: 50K, %99,99, p99 10 ms",
+      "label_en": "mainframe only: 50K, 99.99%, p99 10 ms",
       "model": "x86",
       "referanstan_farkli": [
         "tps",
@@ -456,6 +463,7 @@
     },
     {
       "etiket": "yalniz mainframe: 50K, %99,9995",
+      "label_en": "mainframe only: 50K, 99.9995%",
       "model": "x86",
       "referanstan_farkli": [
         "tps",

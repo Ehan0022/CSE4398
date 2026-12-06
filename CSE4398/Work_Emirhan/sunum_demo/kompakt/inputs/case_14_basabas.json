@@ -1,6 +1,7 @@
 {
   "case": 14,
   "baslik": "Basabas: personel orani basabas degerinde iki taraf %0,3 icinde esit",
+  "title_en": "Break-even: staff ratio at its break-even value, both sides within 0.3%",
   "aciklama": "Basabas noktalari: personel orani (STAFF_RATIO_X86) o girdinin basabas degerine konunca iki tarafin aylik maliyeti %0,3 icinde esittir. Basabas orani girdiye gore 1,42 (10K, %99,99, p99 10 ms) ile 2,54 (1K) arasinda degisir.",
   "ozet_deseni": "mainframe:|x86: |oran \\(|basabas|personel:",
   "not": "Her kosuda modelin butun senaryo girdileri acikca yazilidir. 'referanstan_farkli', Case 1 referansindan (10K TPS, diger her sey varsayilan) farkli olan alanlardir. null = o girdi verilmedi (anlami girdi_sozlugu'nde). Fiyat ve maliyet parametreleri _fiyat_parametreleri.json'dadir.",
@@ -213,6 +214,7 @@
   "kosular": [
     {
       "etiket": "10K referans, personel 2,07",
+      "label_en": "10K reference, staff 2.07",
       "model": "x86",
       "referanstan_farkli": [
         "staff_ratio"
@@ -252,6 +254,7 @@
     },
     {
       "etiket": "1K, personel 2,54",
+      "label_en": "1K, staff 2.54",
       "model": "x86",
       "referanstan_farkli": [
         "tps",
@@ -292,6 +295,7 @@
     },
     {
       "etiket": "100K, personel 2,09",
+      "label_en": "100K, staff 2.09",
       "model": "x86",
       "referanstan_farkli": [
         "tps",
@@ -332,6 +336,7 @@
     },
     {
       "etiket": "10K, %99,99, p99 10 ms, personel 1,42",
+      "label_en": "10K, 99.99%, p99 10 ms, staff 1.42",
       "model": "x86",
       "referanstan_farkli": [
         "availability",
@@ -373,6 +378,7 @@
     },
     {
       "etiket": "50K, %99,999, personel 1,76",
+      "label_en": "50K, 99.999%, staff 1.76",
       "model": "x86",
       "referanstan_farkli": [
         "tps",
