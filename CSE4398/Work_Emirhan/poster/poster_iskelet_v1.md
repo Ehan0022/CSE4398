@@ -204,3 +204,39 @@ Plus: low / mid / high range, tornado chart, winner map.
 2. "Scope & fairness" ve "Inputs" Introduction altında mı, ayrı kutu mu?
 3. Fig. 3 (başabaş bandı) üretilsin mi, yoksa Tablo 1 yeter mi?
 4. Poster hangi araçla dizilecek (PowerPoint A0 şablonu / LaTeX tikzposter / Canva)? Buna göre sonraki adım: gerçek poster dosyası.
+
+---
+
+## 8. Şema altı metinler (Canva, v1)
+
+```
+INPUTS
+• Load: peak TPS and the SQL mix of one transaction (point reads, range reads, writes).
+• Service level: availability target, RPO, RTO, latency target and percentile.
+• Data: data volume, yearly growth, backup target.
+• Economic: price period, x86/z16 staff ratio, discount rate, low/mid/high corner.
+
+CAPACITY BRIDGE
+• The SQL mix gives each transaction a CPU weight w, so "1 TPS" means the same work on both platforms (1).
+• z16: each of the 317 z16 A01 capacity settings is converted to PCI and MSU from IBM LSPR and MSU tables; a CICS/Db2 benchmark gives 7.94 TPS per PCI (2).
+• x86: a sysbench benchmark divided by SPEC CPU2017 gives TPS per core; node scaling S(n) and Oracle RAC node efficiency are applied (2).
+• Every candidate configuration on both sides gets a TPS capacity.
+
+FEASIBILITY
+• Latency: each core is modeled as an M/M/1 queue plus fixed storage I/O time; utilization is capped where the latency target would be missed, at most 90 % (3).
+• Availability: yearly downtime = site events × the topology's recovery time + planned outages + server outages that failover cannot mask (4).
+• RPO and RTO choose the minimum topology (single site, DR site, GDPS / active-active).
+• Configurations that miss any target are dropped.
+
+COST
+• Software: z16 pays cumulative IBM AWLC tiers on the peak 4-hour rolling average MSU; x86 pays per-core subscriptions (hypervisor, OS, Oracle or supported PostgreSQL) (5).
+• Staff: one sublinear FTE curve driven by the workload, the same for both sides, multiplied by the x86 staff ratio (6).
+• Monthly total = software + hardware (5-year amortization) + maintenance + energy + storage + backup + DR + staff + non-production (7).
+• Same cost items and shared assumptions on both sides; a 5-year NPV mode is also available.
+
+OUTPUTS
+• The cheapest feasible configuration on each platform and its monthly cost.
+• Cost per TPS per month ($/TPS-month) for a direct comparison.
+• Break-even staff ratio: how many times more x86 staff makes both platforms cost the same (8).
+• Low / mid / high range and sensitivity (tornado) instead of a single price.
+```
