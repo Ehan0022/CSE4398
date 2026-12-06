@@ -45,7 +45,7 @@
 
 ## 2. Introduction
 
-**Problem.** Banks and payment processors still run their core OLTP on mainframes, while clustered x86 promises lower cost. Published comparisons are mostly vendor case studies or compute-only benchmarks; licensing, storage, disaster recovery and staff are rarely modeled together and reproducibly.
+**Problem.** Choosing the platform for core transaction processing is one of the most consequential infrastructure decisions an organization makes: it fixes costs, skills and vendor dependencies for a decade or more. The two main options, a scale-up mainframe (IBM z16) and a scale-out cluster of x86 servers, differ in how they are priced, scaled, made highly available and staffed, so their costs cannot be compared by hardware price alone. Existing comparisons are mostly vendor case studies or compute-only benchmarks; software licensing, storage, disaster recovery and staff are rarely modeled together and reproducibly.
 
 **Research question.** *For a given OLTP workload and service level, which platform delivers the lowest full-stack total cost of ownership: an on-premises IBM z16 or a clustered x86 system, and under which conditions does the answer change?*
 
