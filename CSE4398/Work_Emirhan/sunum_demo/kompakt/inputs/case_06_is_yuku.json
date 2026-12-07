@@ -1,6 +1,7 @@
 {
   "case": 6,
   "baslik": "Is yuku profili: redp_light / tpcb_like / (oltp_rw = Case 1, 3) / oltp_heavy",
+  "title_en": "Workload profile: redp_light / tpcb_like / (oltp_rw = Case 1, 3) / oltp_heavy",
   "aciklama": "Yalnızca iş yükü profili (işlem başına SQL bileşimi) değişir. İşlem başına CPU ve I/O değişir, kademe ve yazılım maliyeti onunla birlikte değişir.",
   "ozet_deseni": "is yuku profili|islem / s / PCI|KADEME|AYLIK|yazilim:|I/O:|DUGUMU|mainframe:|x86: ",
   "not": "Her kosuda modelin butun senaryo girdileri acikca yazilidir. 'referanstan_farkli', Case 1 referansindan (10K TPS, diger her sey varsayilan) farkli olan alanlardir. null = o girdi verilmedi (anlami girdi_sozlugu'nde). Fiyat ve maliyet parametreleri _fiyat_parametreleri.json'dadir.",
@@ -213,6 +214,7 @@
   "kosular": [
     {
       "etiket": "redp_light",
+      "label_en": "redp_light",
       "model": "mainframe",
       "referanstan_farkli": [
         "workload"
@@ -247,6 +249,7 @@
     },
     {
       "etiket": "tpcb_like",
+      "label_en": "tpcb_like",
       "model": "mainframe",
       "referanstan_farkli": [
         "workload"
@@ -281,6 +284,7 @@
     },
     {
       "etiket": "oltp_heavy",
+      "label_en": "oltp_heavy",
       "model": "mainframe",
       "referanstan_farkli": [
         "workload"
@@ -315,6 +319,7 @@
     },
     {
       "etiket": "tpcb_like, x86",
+      "label_en": "tpcb_like, x86",
       "model": "x86",
       "referanstan_farkli": [
         "workload",
@@ -355,6 +360,7 @@
     },
     {
       "etiket": "oltp_heavy, x86",
+      "label_en": "oltp_heavy, x86",
       "model": "x86",
       "referanstan_farkli": [
         "workload",

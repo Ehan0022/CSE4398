@@ -1,6 +1,7 @@
 {
   "case": 10,
   "baslik": "NPV ufku (3 / 5 / 10 yil) ve belirsizlik araligi (--range)",
+  "title_en": "NPV horizon (3 / 5 / 10 years) and uncertainty range (--range)",
   "aciklama": "NPV ufku (3/5/10 yıl) ve --range. Seviyelendirilmiş $/TPS ufukla değişir; --range low/mid/high, tornado ve eşleştirilmiş senaryoları basar.",
   "ozet_deseni": "NPV:|seviyelendirilmis|^\\s+\\d+ \\|\\s+[\\d,]+ \\| 3931|^\\s+(low|mid|high)\\s|x86_lehine|^\\s+orta\\s|mainframe_lehine|ortak_(low|high)",
   "not": "Her kosuda modelin butun senaryo girdileri acikca yazilidir. 'referanstan_farkli', Case 1 referansindan (10K TPS, diger her sey varsayilan) farkli olan alanlardir. null = o girdi verilmedi (anlami girdi_sozlugu'nde). Fiyat ve maliyet parametreleri _fiyat_parametreleri.json'dadir.",
@@ -213,6 +214,7 @@
   "kosular": [
     {
       "etiket": "mainframe NPV 3 yil",
+      "label_en": "mainframe NPV 3 years",
       "model": "mainframe",
       "referanstan_farkli": [
         "npv",
@@ -248,6 +250,7 @@
     },
     {
       "etiket": "mainframe NPV 5 yil",
+      "label_en": "mainframe NPV 5 years",
       "model": "mainframe",
       "referanstan_farkli": [
         "npv"
@@ -282,6 +285,7 @@
     },
     {
       "etiket": "mainframe NPV 10 yil",
+      "label_en": "mainframe NPV 10 years",
       "model": "mainframe",
       "referanstan_farkli": [
         "npv",
@@ -317,6 +321,7 @@
     },
     {
       "etiket": "x86 NPV 3 yil",
+      "label_en": "x86 NPV 3 years",
       "model": "x86",
       "referanstan_farkli": [
         "npv",
@@ -357,6 +362,7 @@
     },
     {
       "etiket": "x86 NPV 5 yil",
+      "label_en": "x86 NPV 5 years",
       "model": "x86",
       "referanstan_farkli": [
         "npv"
@@ -396,6 +402,7 @@
     },
     {
       "etiket": "x86 NPV 10 yil",
+      "label_en": "x86 NPV 10 years",
       "model": "x86",
       "referanstan_farkli": [
         "npv",
@@ -436,6 +443,7 @@
     },
     {
       "etiket": "mainframe --range",
+      "label_en": "mainframe --range",
       "model": "mainframe",
       "referanstan_farkli": [
         "range"
@@ -470,6 +478,7 @@
     },
     {
       "etiket": "x86 --range --compare",
+      "label_en": "x86 --range --compare",
       "model": "x86",
       "referanstan_farkli": [
         "compare",

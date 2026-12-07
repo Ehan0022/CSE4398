@@ -1,6 +1,7 @@
 {
   "case": 9,
   "baslik": "Personel orani (STAFF_RATIO_X86): (1,0 = Case 1) / 1,25 / 2,16 / 3,0",
+  "title_en": "Staff ratio (STAFF_RATIO_X86): (1.0 = Case 1) / 1.25 / 2.16 / 3.0",
   "aciklama": "Yalnızca x86 personel oranı (STAFF_RATIO_X86) değişir. Başabaş oranı ~2,16; bunun üstünde mainframe öne geçer.",
   "ozet_deseni": "personel:|mainframe:|x86: |oran \\(",
   "not": "Her kosuda modelin butun senaryo girdileri acikca yazilidir. 'referanstan_farkli', Case 1 referansindan (10K TPS, diger her sey varsayilan) farkli olan alanlardir. null = o girdi verilmedi (anlami girdi_sozlugu'nde). Fiyat ve maliyet parametreleri _fiyat_parametreleri.json'dadir.",
@@ -189,6 +190,7 @@
   "kosular": [
     {
       "etiket": "oran 1.25",
+      "label_en": "ratio 1.25",
       "model": "x86",
       "referanstan_farkli": [
         "staff_ratio",
@@ -229,6 +231,7 @@
     },
     {
       "etiket": "oran 2.16",
+      "label_en": "ratio 2.16",
       "model": "x86",
       "referanstan_farkli": [
         "staff_ratio",
@@ -269,6 +272,7 @@
     },
     {
       "etiket": "oran 3.0",
+      "label_en": "ratio 3.0",
       "model": "x86",
       "referanstan_farkli": [
         "staff_ratio",

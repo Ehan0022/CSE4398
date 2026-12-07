@@ -1062,7 +1062,23 @@ Plan Hafta 1–2: Mainframe TCO genişletme (CICS, Db2, DS8900F, GDPS lisansı a
 ### 4. Açık kalanlar
 - Emirhan'ın onayını bekleyen model önerileri: K6 ölçümüyle kapasite köprüsü, ISV / araç yazılımı iki tarafa, x86 kullanım oranını aralık parametresi yapmak; %99,999 + RPO 0 için "en yakın feasible x86" satırı ve fizibilite / maliyet kazanımı ayrımı.
 
-## 2026-12-06 — Oturum 19: poster iskelet içeriği
+## 2026-12-06 — Oturum 19: grafik arayüz programı İngilizceye çevrildi
+
+### 1. Aksiyon
+- `src/arayuz/` → **`src/gui/`**, dosyalar İngilizce adlarla: `app.py` (eski `uygulama.py`), `engine.py` (`motor.py`), `plotting.py` (`cizim.py`), `report.py` (`rapor.py`), `test_engine.py` (`test_motor.py`), `requirements.txt` (`gereksinimler.txt`); başlatıcı `start_gui.bat` (`arayuz_baslat.bat`).
+- Arayüzün bütün metinleri (üst çubuk, form, sekmeler, tablo, ipucu, durum ve uyarı mesajları, CSV başlıkları), seviye etiketleri, grafik başlıkları / legend'ları ve PDF rapor metni (kapak, özet, yorum, yöntem) İngilizce. Kod içi açıklamalar da İngilizce.
+- Komut satırı bayrakları: `--run` (eski `--kosu`), `--tab` (`--sekme`), `report.py --all-cases / --level / --no-band / --output`; seviye ayrıntıları `tier / hardware / architecture` (varsayılan `hardware`). Yeni rapor klasörü `data/out/reports/`, dosya adı `_runMM`.
+- Kompakt demo case dosyalarına İngilizce `title_en` ve `label_en` alanları eklendi; arayüz ve rapor bunları kullanıyor. Demo bu alanları okumuyor.
+- README ve `docs/arayuz_dokumantasyonu_v1.md` yeni yol ve bayraklarla güncellendi (doküman Türkçe kaldı).
+
+### 2. Sebep
+- Emirhan'ın isteği (2026-12-06): "grafik arayüz programını tamamen ingilizceye çevirir misin". Kapsam yalnızca arayüz programı; CLI ve demo çıktıları olduğu gibi. Daha önce üretilmiş PDF'lerin yeniden üretilmesi istenmedi ("üretilmiş raporları çevirme önemli değil").
+
+### 3. Sonuç
+- Model koduna dokunulmadı; sayılar aynı. Testler 8/8 (merkez 10K: MF $1.179.197 M1 3931-524, x86 $576.454 X1). 14 case × 62 koşu × 17 sekme için 3.876 çizim hatasız; arayüzdeki PDF düğmesi çalışıyor. Kompakt demo 62/62 orijinalle aynı.
+- Eski Türkçe raporlar `data/out/raporlar/` altında olduğu gibi duruyor.
+
+## 2026-12-06 — Oturum 20: poster iskelet içeriği
 
 ### 1. Aksiyon
 - `poster/poster_iskelet_v1.md`: A0 dikey, 3 sütunlu poster için yerleşim taslağı ve İngilizce metinler. Zorunlu bölümler (Introduction, Conclusion = sonuçlar, Technologies Used, References) + orta sütunda "Model: from inputs to outputs" akışı: 4 girdi grubu → kapasite köprüsü (1)–(2) → fizibilite (3)–(4) → maliyet (5)–(7) → çıktılar (8). Her denklemin altında tek satır türetim ve kaynak numarası; 9 kaynak `kaynaklar/KAYNAKCA.md`'den.

@@ -1,6 +1,7 @@
 {
   "case": 7,
   "baslik": "Yedek hedefi: 100 TB'ta zorlanan hedefler (auto = Case 5) ve 500 TB'ta kisit",
+  "title_en": "Backup target: forced targets at 100 TB (auto = Case 5) and a constraint at 500 TB",
   "aciklama": "Yedek hedefi elle zorlanır. Model maliyeti ve RTO kısıtını kontrol eder; kısıtı karşılamayan hedefte otomatik seçime (TS7770) geri döner.",
   "ozet_deseni": "AYLIK|yedekleme:",
   "not": "Her kosuda modelin butun senaryo girdileri acikca yazilidir. 'referanstan_farkli', Case 1 referansindan (10K TPS, diger her sey varsayilan) farkli olan alanlardir. null = o girdi verilmedi (anlami girdi_sozlugu'nde). Fiyat ve maliyet parametreleri _fiyat_parametreleri.json'dadir.",
@@ -159,6 +160,7 @@
   "kosular": [
     {
       "etiket": "100 TB, ts7770",
+      "label_en": "100 TB, ts7770",
       "model": "mainframe",
       "referanstan_farkli": [
         "data_tb",
@@ -194,6 +196,7 @@
     },
     {
       "etiket": "100 TB, aws_s3",
+      "label_en": "100 TB, aws_s3",
       "model": "mainframe",
       "referanstan_farkli": [
         "data_tb",
@@ -229,6 +232,7 @@
     },
     {
       "etiket": "500 TB, cos_onprem zorla",
+      "label_en": "500 TB, cos_onprem forced",
       "model": "mainframe",
       "referanstan_farkli": [
         "data_tb",
