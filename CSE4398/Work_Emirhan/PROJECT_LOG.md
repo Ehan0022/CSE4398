@@ -1077,3 +1077,25 @@ Plan Hafta 1–2: Mainframe TCO genişletme (CICS, Db2, DS8900F, GDPS lisansı a
 ### 3. Sonuç
 - Model koduna dokunulmadı; sayılar aynı. Testler 8/8 (merkez 10K: MF $1.179.197 M1 3931-524, x86 $576.454 X1). 14 case × 62 koşu × 17 sekme için 3.876 çizim hatasız; arayüzdeki PDF düğmesi çalışıyor. Kompakt demo 62/62 orijinalle aynı.
 - Eski Türkçe raporlar `data/out/raporlar/` altında olduğu gibi duruyor.
+
+## 2026-12-06 — Oturum 20: poster iskelet içeriği
+
+### 1. Aksiyon
+- `poster/poster_iskelet_v1.md`: A0 dikey, 3 sütunlu poster için yerleşim taslağı ve İngilizce metinler. Zorunlu bölümler (Introduction, Conclusion = sonuçlar, Technologies Used, References) + orta sütunda "Model: from inputs to outputs" akışı: 4 girdi grubu → kapasite köprüsü (1)–(2) → fizibilite (3)–(4) → maliyet (5)–(7) → çıktılar (8). Her denklemin altında tek satır türetim ve kaynak numarası; 9 kaynak `kaynaklar/KAYNAKCA.md`'den.
+- Sonuç bölümü: 4 satırlık tablo (1K, 10K referans, 10K %99,99 p99 10 ms, %99,999 + RPO 0), başabaş personel oranı 1,42–2,54, personel hariç fark 8–41× (yazılım), yalnız-mainframe SLA bölgesi (u ≥ ~0,1 koşulu).
+
+### 2. Sebep
+- Emirhan'ın isteği (2026-12-06): projeyi örnek posterler formatında, çok detaya girmeden, modeli girdiden çıktıya tarif ederek özetlemek.
+
+### 3. Sonuç
+- Model koduna dokunulmadı. Sayılar Demo Case 1, 2, 11, 13, 14 ve slayt S0/S1'den.
+
+### 4. Açık kalanlar
+- Başlık, yazar/danışman bilgisi, poster aracı (PowerPoint / LaTeX / Canva), Fig. 3 (başabaş bandı) üretilip üretilmeyeceği.
+
+### 5. Ek (aynı gün): iskelet v2
+- Introduction problemi kurumun altyapı seçimi üzerinden genişletildi (Emirhan). Şema altı kısa metinler eklendi.
+- `poster/poster_iskelet_v2.md`: model bölümü katman katman (Inputs, Capacity bridge, Feasibility, Cost, Outputs) formül + her değişkenin tanımı + türetim/dayanak olarak genişletildi; denklem numaraları kaldırıldı (Emirhan: posterde numara olmayacak). Kaynak listesi 25 (★ ile 10'luk kısa liste).
+- v1'deki iki hata düzeltildi: oltp_rw w = 12,85 (F kararı sonrası; v1'de F öncesi 9,15 yazıyordu) ve personel girdisi PCI_eq = TPS·w/7,94/0,90 (Değ. #10'dan beri (1 − f) yok; x86 dokümanı §12.1 ve common_model.py yorumu hâlâ eski formülü gösteriyor, kod doğru).
+- Kanıt dosyası `poster/poster_kaynak_pasajlari_v1.md`: posterdeki her formül/değer için saklı kaynak kopyalarından birebir pasaj + PDF sayfası, durum etiketiyle (doğrudan / türetilmiş / ikincil / varsayım / saklanmadı). Bulgular: AWLC bantlarının doğru kaynağı IBM AWLC TU11; x86 ITIC değerleri ITIC sayfasında değil IT Jungle 2024'te; Alibaba fiyat sayfasının saklı sürümü artık $500K–$10M ifadesini içermiyor; 70 µs INSERT bir blog okuru ölçümü; Adams 2005, EDB Store, BLS, Uptime 2025 hâlâ indirilemiyor.
+- 2026-12-07: `poster/poster_iskelet_v3.md` — "Outputs & Conclusion" tek bölüm (Emirhan): GUI workload-profile ekran görüntüsü + altyazı, 3 KPI kutusu ($117,92 vs $57,65; r* 2,07, aralık 1,42–2,54; yalnız-z16 SLA bölgesi), 4 sonuç maddesi, tek satır sınırlılık. Yeni koşu sayıları: tpcb_like MF/x86 2,17, oltp_heavy 2,02; eşleştirilmiş mainframe_lehine senaryosu 10K'da $74,48 vs $61,91 (r* 1,22).
