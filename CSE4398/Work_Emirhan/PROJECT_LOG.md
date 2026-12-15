@@ -1099,3 +1099,15 @@ Plan Hafta 1–2: Mainframe TCO genişletme (CICS, Db2, DS8900F, GDPS lisansı a
 - v1'deki iki hata düzeltildi: oltp_rw w = 12,85 (F kararı sonrası; v1'de F öncesi 9,15 yazıyordu) ve personel girdisi PCI_eq = TPS·w/7,94/0,90 (Değ. #10'dan beri (1 − f) yok; x86 dokümanı §12.1 ve common_model.py yorumu hâlâ eski formülü gösteriyor, kod doğru).
 - Kanıt dosyası `poster/poster_kaynak_pasajlari_v1.md`: posterdeki her formül/değer için saklı kaynak kopyalarından birebir pasaj + PDF sayfası, durum etiketiyle (doğrudan / türetilmiş / ikincil / varsayım / saklanmadı). Bulgular: AWLC bantlarının doğru kaynağı IBM AWLC TU11; x86 ITIC değerleri ITIC sayfasında değil IT Jungle 2024'te; Alibaba fiyat sayfasının saklı sürümü artık $500K–$10M ifadesini içermiyor; 70 µs INSERT bir blog okuru ölçümü; Adams 2005, EDB Store, BLS, Uptime 2025 hâlâ indirilemiyor.
 - 2026-12-07: `poster/poster_iskelet_v3.md` — "Outputs & Conclusion" tek bölüm (Emirhan): GUI workload-profile ekran görüntüsü + altyazı, 3 KPI kutusu ($117,92 vs $57,65; r* 2,07, aralık 1,42–2,54; yalnız-z16 SLA bölgesi), 4 sonuç maddesi, tek satır sınırlılık. Yeni koşu sayıları: tpcb_like MF/x86 2,17, oltp_heavy 2,02; eşleştirilmiş mainframe_lehine senaryosu 10K'da $74,48 vs $61,91 (r* 1,22).
+
+## 2026-12-15 — Oturum 21: poster formül türetimleri
+
+### 1. Aksiyon
+- `poster/poster_turetimler_v1.md`: 7 model kutusu (z16 köprüsü, x86 köprüsü, gecikme, erişilebilirlik, yazılım, personel, toplam/çıktılar) için yalnız girdiler + kaynaktan adım adım matematiksel türetim; her adımda "[n]" atfı. Sayılar koddan yeniden hesaplandı (w = 12,85; 7,94 TPS/PCI; 91 TPS/SPEC/çekirdek; z/OS katsayısı 2,51; PCI_eq 10K = 17 986).
+- Yeni kaynak listesi: türetim sırasıyla 30 kaynak. Yeni: Kleinrock 1975 (M/M/1 yüzdeliği; ders kitabı, kopyası yok). Çıkanlar: Uptime basın bülteni (yerine DCK 2025), Alibaba (donanım fiyatı varsayım), EDB Store ve BLS (kopyası yok).
+
+### 2. Sebep
+- Danışman geri bildirimi: posterde çok daha az yazı, özet ve madde. Emirhan'ın planı: formül bölümlerinde düz yazı yerine girdiler + kaynaklı türetim.
+
+### 3. Sonuç
+- Model koduna dokunulmadı. Donanım fiyatı, bakım, enerji, GDPS türetimsiz "yalnız girdi, varsayım" olarak kaldı. Adams 2005 kopyası hâlâ yok.
